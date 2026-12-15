@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growing Together — Delta Aquaponics Team Manual</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1B5E20;--green-mid:#2E7D32;--green-light:#43A047;--green-pale:#E8F5E9;
+  --blue:#1565C0;--blue-pale:#E3F2FD;
+  --amber:#E65100;--amber-pale:#FFF3E0;
+  --red:#B71C1C;--red-pale:#FFEBEE;
+  --grey:#455A64;--border:#E2E8F0;
+  --bg:#F1F5F9;--card:#FFFFFF;--text:#1E293B;--muted:#64748B;
+  --sidebar:#1C3A2A;--sidebar-hover:#2E5E3E;--sidebar-text:#C8E6C9;--sidebar-active:#4CAF50;
+  --gold:#c8a84b;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:17px}
+
+/* ── TOP NAV ── */
+#topnav{background:var(--sidebar);padding:0 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;height:56px}
+#hamburger{background:none;border:none;cursor:pointer;padding:6px;display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+#hamburger span{display:block;width:22px;height:2px;background:rgba(255,255,255,.85);border-radius:2px}
+.brand{color:#fff;font-size:14px;font-weight:700;flex:1;min-width:0}
+.brand small{display:block;color:var(--sidebar-text);font-size:10px;opacity:.7;font-weight:400}
+#current-section{color:rgba(255,255,255,.55);font-size:12px;white-space:nowrap;flex-shrink:0}
+.portal-btn{display:inline-flex;align-items:center;gap:5px;background:rgba(200,168,75,.15);border:1.5px solid var(--gold);color:var(--gold);font-size:11px;font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:20px;flex-shrink:0;white-space:nowrap}
+
+/* ── DRAWER ── */
+#drawer{position:fixed;top:0;left:0;width:260px;height:100vh;background:var(--sidebar);z-index:300;transform:translateX(-100%);transition:transform .25s ease;overflow-y:auto;display:flex;flex-direction:column}
+#drawer.open{transform:translateX(0)}
+#drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:299}
+#drawer-overlay.open{display:block}
+.drawer-header{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.drawer-header h2{color:#fff;font-size:15px;font-weight:700}
+.drawer-header p{color:var(--sidebar-text);font-size:11px;opacity:.7;margin-top:3px}
+.drawer-cat{padding:14px 16px 6px;font-size:10px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.4);text-transform:uppercase}
+.nav-link{display:flex;align-items:center;gap:10px;padding:9px 16px;color:var(--sidebar-text);font-size:13px;cursor:pointer;transition:background .15s;border:none;background:transparent;width:100%;text-align:left}
+.nav-link:hover{background:var(--sidebar-hover)}
+.nav-link.active{background:rgba(76,175,80,.2);color:#fff;border-left:3px solid var(--sidebar-active)}
+.nav-link .icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.drawer-portal-link{display:flex;align-items:center;gap:10px;padding:12px 16px;color:var(--gold);font-size:12px;font-weight:700;text-decoration:none;border-top:1px solid rgba(255,255,255,.1);margin-top:auto;letter-spacing:.04em}
+.drawer-portal-link:hover{background:rgba(200,168,75,.1)}
+
+/* ── MAIN ── */
+#main{max-width:780px;margin:0 auto;padding:0 0 60px}
+
+/* ── MANUAL COVER ── */
+.manual-cover{background:var(--sidebar);padding:32px 24px 28px;color:#fff}
+.cover-org{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;opacity:.9}
+.cover-title{font-size:28px;font-weight:800;line-height:1.15;margin-bottom:4px}
+.cover-subtitle{font-size:15px;color:rgba(255,255,255,.65);margin-bottom:4px;font-weight:400}
+.cover-loc{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:16px}
+.cover-badge{display:inline-block;background:rgba(200,168,75,.15);border:1px solid rgba(200,168,75,.35);color:var(--gold);font-size:11px;padding:4px 12px;border-radius:20px}
+.cover-intro{background:rgba(255,255,255,.06);border-left:3px solid var(--gold);padding:14px 16px;margin-top:20px;font-size:13px;color:rgba(255,255,255,.8);line-height:1.7}
+
+/* ── TOC ── */
+.toc-section{background:var(--card);border-bottom:1px solid var(--border);padding:20px 24px}
+.toc-title{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:14px}
+.toc-item{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid #F8FAFC;cursor:pointer;text-decoration:none}
+.toc-item:last-child{border-bottom:none}
+.toc-item:hover .toc-label{color:var(--green-mid);text-decoration:underline}
+.toc-num{font-size:10px;font-weight:700;color:var(--gold);width:22px;flex-shrink:0;text-align:right}
+.toc-label{font-size:16px;font-weight:600;color:var(--text);flex:1}
+.toc-sub{font-size:14px;color:var(--muted);margin-top:1px}
+
+/* ── GUIDE SECTIONS ── */
+.guide-section{padding:28px 24px;border-bottom:2px solid var(--border)}
+.guide-number{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.guide-title{font-size:26px;font-weight:800;color:var(--sidebar);line-height:1.2;margin-bottom:3px}
+.guide-subtitle{font-size:16px;color:var(--muted);margin-bottom:20px}
+
+/* ── SECTION HEADERS WITHIN GUIDES ── */
+.sec-head{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--sidebar);margin:20px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--green-mid)}
+.sec-sub{font-size:14px;color:var(--muted);font-style:italic;margin-bottom:8px}
+
+/* ── BODY TEXT ── */
+.body-text{font-size:16px;line-height:1.75;color:var(--text);margin-bottom:12px}
+.body-text strong{font-weight:700;color:var(--sidebar)}
+
+/* ── CALLOUT BLOCKS ── */
+.callout{border-radius:8px;padding:13px 15px;margin-bottom:14px;font-size:16px;line-height:1.6}
+.callout.gold{background:#FFFBEB;border-left:3px solid var(--gold);color:#5a3e00}
+.callout.green{background:var(--green-pale);border-left:3px solid var(--green-mid);color:#1B5E20}
+.callout.red{background:var(--red-pale);border-left:3px solid var(--red);color:#7f0000}
+.callout.blue{background:var(--blue-pale);border-left:3px solid var(--blue);color:#0D47A1}
+.callout.dark{background:var(--sidebar);border-left:3px solid var(--gold);color:rgba(255,255,255,.9)}
+.callout .callout-label{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px;opacity:.7}
+
+/* ── TABLES ── */
+.guide-table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:15px;background:var(--card);border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.guide-table th{background:var(--sidebar);color:#fff;padding:8px 12px;text-align:left;font-weight:700;font-size:14px;letter-spacing:.04em}
+.guide-table td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.guide-table tr:last-child td{border-bottom:none}
+.guide-table tr:nth-child(even) td{background:#F8FAFC}
+.guide-table .target{color:var(--green-mid);font-weight:700}
+.guide-table .warn{color:var(--amber)}
+.guide-table .danger{color:var(--red);font-weight:700}
+
+/* ── STEP FLOW ── */
+.flow-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:14px 0;font-size:11px;font-weight:700;color:var(--sidebar)}
+.flow-pill{background:var(--green-pale);border:1px solid #A5D6A7;padding:5px 11px;border-radius:20px;white-space:nowrap;color:var(--green-mid)}
+.flow-arrow{color:var(--gold);font-size:13px;padding:0 2px}
+.flow-row.alt .flow-pill{background:rgba(200,168,75,.1);border-color:rgba(200,168,75,.4);color:#5a3e00}
+
+/* ── CHECKLIST ── */
+.check-list{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;line-height:1.4}
+.check-item:last-child{border-bottom:none}
+.check-box{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--border);flex-shrink:0;margin-top:1px}
+.check-when{font-size:10px;color:var(--gold);font-weight:700;white-space:nowrap;flex-shrink:0;min-width:80px}
+
+/* ── SCHEDULE BLOCKS ── */
+.schedule-block{border-radius:8px;padding:13px 15px;margin-bottom:8px}
+.schedule-block.dark-1{background:#1C3A2A;color:#fff}
+.schedule-block.dark-2{background:#2E7D32;color:#fff}
+.schedule-block.dark-3{background:#43A047;color:#fff}
+.schedule-block.dark-4{background:var(--gold);color:#1C3A2A}
+.schedule-block.dark-5{background:#B71C1C;color:#fff}
+.schedule-time{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-bottom:3px}
+.schedule-name{font-size:13px;font-weight:700;margin-bottom:4px}
+.schedule-body{font-size:12px;opacity:.88;line-height:1.6}
+
+/* ── PDF DIAGRAMS ── */
+.pdf-diagram{margin-bottom:16px;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:#fff}
+.pdf-diagram canvas{width:100%;display:block}
+.pdf-caption{font-size:11px;color:var(--muted);font-style:italic;padding:8px 12px;text-align:center;border-top:1px solid var(--border)}
+.pdf-loading{background:#EEF2F7;padding:24px;text-align:center;font-size:12px;color:var(--muted)}
+
+/* ── GUIDE NAV PILLS ── */
+.guide-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.guide-nav a{font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;background:var(--green-pale);color:var(--green-mid);text-decoration:none;letter-spacing:.03em}
+.guide-nav a:hover{background:#A5D6A7}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px}
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+  .guide-section{padding:20px 16px}
+  .toc-section{padding:16px}
+  .manual-cover{padding:24px 16px 20px}
+  .brand small{display:none}
+}
+@media(max-width:420px){#current-section{display:none}}
+</style>
+</head>
+<body>
+
+<!-- DRAWER OVERLAY -->
+<div id="drawer-overlay" onclick="toggleDrawer()"></div>
+
+<!-- DRAWER — Table of Contents -->
+<div id="drawer">
+  <div class="drawer-header">
+    <h2>Growing Together</h2>
+    <p>Table of Contents</p>
+  </div>
+  <div class="drawer-cat">Manual Sections</div>
+  <button class="nav-link active" data-target="intro"><span class="icon">🌱</span>Introduction</button>
+  <button class="nav-link" data-target="toc"><span class="icon">📋</span>Table of Contents</button>
+  <div class="drawer-cat">The Guides</div>
+  <button class="nav-link" data-target="g1"><span class="icon">☀️</span>Guide 1 — Proactive Farming</button>
+  <button class="nav-link" data-target="g2"><span class="icon">✅</span>Guide 2 — Daily Checks</button>
+  <button class="nav-link" data-target="g3"><span class="icon">🌡️</span>Guide 3 — Temperature</button>
+  <button class="nav-link" data-target="g4"><span class="icon">🔧</span>Guide 4 — Troubleshooting</button>
+  <button class="nav-link" data-target="g5"><span class="icon">📝</span>Guide 5 — Monday Report</button>
+  <button class="nav-link" data-target="g6"><span class="icon">📄</span>Guide 6 — Report Template</button>
+  <button class="nav-link" data-target="g7"><span class="icon">🍅</span>Guide 7 — Tomato Pruning</button>
+  <button class="nav-link" data-target="g8"><span class="icon">🥬</span>Guide 8 — DWC Lettuce</button>
+  <button class="nav-link" data-target="g9"><span class="icon">💧</span>Guide 9 — Autosyphon</button>
+  <button class="nav-link" data-target="g10"><span class="icon">🧪</span>Guide 10 — Water Chemistry</button>
+  <button class="nav-link" data-target="g11"><span class="icon">🌿</span>Guide 11 — Companion Planting</button>
+  <button class="nav-link" data-target="g12"><span class="icon">🪢</span>Guide 12 — Plant Support</button>
+</div>
+
+<!-- TOP NAV -->
+<div id="topnav">
+  <button id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+  <div class="brand">Growing Together<small>Delta Aquaponics Team Manual</small></div>
+  <span id="current-section">Manual</span>
+</div>
+
+<!-- MANUAL CONTENT — continuous scrolling document -->
+<div id="main">
+
+<!-- COVER -->
+<div id="intro" class="guide-section" style="padding-top:32px">
+  <div class="manual-cover" style="border-radius:10px;margin-bottom:0">
+    <div class="cover-org">Delta Eco Concerns</div>
+    <div class="cover-title">Growing Together</div>
+    <div class="cover-subtitle">The Delta Aquaponics Team Manual</div>
+    <div class="cover-loc">Shorobe · Maun · Botswana</div>
+    <div class="cover-badge">May 2026 — Living Document</div>
+    <div class="cover-intro">This guide belongs to our whole team. It contains the knowledge, protocols, and thinking frameworks that underpin how we run Delta Aquaponics. It is a living document — as we learn more about our system, our crops, and our conditions, we will update it together.</div>
+  </div>
+
+  <div class="sec-head" style="margin-top:24px">We Are In This Together</div>
+  <div class="sec-sub">An Introduction to Our Team and Our Mission</div>
+  <div class="body-text">What we are building in Shorobe is genuinely rare. A fully solar-powered aquaponics system, producing fresh food in one of the most arid regions of southern Africa, supplying some of the finest lodges in the Okavango Delta, and working toward training the next generation of farmers across Botswana. That is not a small thing. That is something to be proud of — right now, today, at every stage of the journey.</div>
+
+  <div class="sec-head">What We Are Building</div>
+  <div class="sec-sub">More Than a Farm</div>
+  <div class="body-text">This farm has three purposes running in parallel. First, it is a <strong>commercial operation</strong> — it needs to generate revenue, cover its costs, and eventually pay everyone well. Second, it is a <strong>training farm</strong> — a place where people learn aquaponics so they can teach others and take this model into their own communities. Third, it is a <strong>proof of concept</strong> — showing Botswana and the wider region what is possible when you combine fish, plants, solar energy, and skilled people.</div>
+  <div class="body-text">All three of these purposes need us working as one team — learning together, solving problems together, and growing together.</div>
+
+  <div class="sec-head">This Guide</div>
+  <div class="sec-sub">Knowledge We Have Built Together</div>
+  <div class="body-text">The explanation sheets in this guide cover the core skills of running this system well. They are not rules handed down from above — they are the result of research, experience, and collaboration, written in plain language so that everyone on the team has access to the same knowledge. They are living documents. As we learn more about our specific conditions in Shorobe, we will update them together.</div>
+
+  <div class="sec-head">Talk to Each Other</div>
+  <div class="sec-sub">No Question Is a Burden. No Problem Is Too Small.</div>
+  <div class="body-text">We want to hear from the team quickly and often. If something looks unusual, send a photo. If something is not working, say so. If you are not sure about something, ask. The fastest way to solve a problem is to surface it immediately. And from our side — we commit to responding quickly and supporting the team with whatever is needed.</div>
+
+  <div class="sec-head">Where We Are Going</div>
+  <div class="sec-sub">The Vision for This Team</div>
+  <div class="body-text">The people running this farm are becoming aquaponics experts. That expertise has real value — not just here, but across the region. Our long-term goal is that this team trains other farmers, runs workshops, and helps design and build new systems for communities across Botswana.</div>
+  <div class="callout dark"><div class="callout-label">Our Commitment</div>We are a small team doing something that has not been done in this part of the world before. Let us back each other, keep learning, keep communicating, and build something here that we are all proud of for a long time to come.</div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div id="toc" class="guide-section">
+  <div class="guide-number">Contents</div>
+  <div class="guide-title">Table of Contents</div>
+  <div class="guide-subtitle">Twelve guides covering every core skill of running this system.</div>
+
+  <div class="toc-section" style="padding:0;border:none">
+    <a class="toc-item" onclick="jumpTo('g1')"><div class="toc-num">1</div><div><div class="toc-label">Proactive Farming — Daily Schedule</div><div class="toc-sub">Five daily rounds · Morning measurements · Plant inspection · Evening notes</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g2')"><div class="toc-num">2</div><div><div class="toc-label">Daily and Weekly Checks</div><div class="toc-sub">Temperature · pH · Plants · Autosyphon · Fish · Full chemistry · Checklist</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g3')"><div class="toc-num">3</div><div><div class="toc-label">Greenhouse Temperature Control</div><div class="toc-sub">Winter passive management · Thermal mass · Cascade failure · Daily decision guide</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g4')"><div class="toc-num">4</div><div><div class="toc-label">See It. Question It. Solve It.</div><div class="toc-sub">Five-step troubleshooting · Real farm examples · The golden rule</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g5')"><div class="toc-num">5</div><div><div class="toc-label">The Monday Report — Why It Matters</div><div class="toc-sub">Purpose · Full-time job · What we need from the team</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g6')"><div class="toc-num">6</div><div><div class="toc-label">The Monday Report — Weekly Template</div><div class="toc-sub">Plant &amp; fish status · System · Last week · This week</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g7')"><div class="toc-num">7</div><div><div class="toc-label">Indeterminate Tomato Pruning</div><div class="toc-sub">Daily protocol · Fruiting column · Barrel coiling · Video reference</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g8')"><div class="toc-num">8</div><div><div class="toc-label">DWC Conveyor Belt</div><div class="toc-sub">Four-variety rotation · Bolting protocol · Daily tasting · Harvest window</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g9')"><div class="toc-num">9</div><div><div class="toc-label">Autosyphon Protocol</div><div class="toc-sub">Flood-drain cycle · Root hypoxia · Standpipe adjustment · Flow rate tuning</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g10')"><div class="toc-num">10</div><div><div class="toc-label">Why Water Chemistry Testing Matters</div><div class="toc-sub">Coming soon — being finalised</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g11')"><div class="toc-num">11</div><div><div class="toc-label">Companion Planting</div><div class="toc-sub">Basil &amp; marigolds · Alternating barrel pattern · Fish safety · Research basis</div></div></a>
+    <a class="toc-item" onclick="jumpTo('g12')"><div class="toc-num">12</div><div><div class="toc-label">Plant Support — Strings, Clips and Ties</div><div class="toc-sub">Anchoring · Tie spacing · Clips that hold · Gravel at the collar · Water level</div></div></a>
+  </div>
+</div>
+
+<!-- GUIDE 1 — Proactive Farming -->
+<div id="g1" class="guide-section">
+  <div class="guide-number">Guide 1</div>
+  <div class="guide-title">Proactive Farming</div>
+  <div class="guide-subtitle">Daily Observation Protocol</div>
+
+  <div class="callout dark"><div class="callout-label">The Philosophy</div><strong>Know What Healthy Looks Like — Then Nothing Abnormal Can Hide</strong><br>Proactive farming means knowing our system so well that anything unusual stands out immediately. In an aquaponics system, everything is connected. A water chemistry problem cascades through fish, bacteria, and every crop simultaneously. Daily observation catches the early signals before the cascade begins.</div>
+  <div class="callout red"><div class="callout-label">Why This Matters</div>Fixing a problem on day 3 costs almost nothing. Fixing it on day 21 may cost an entire crop and lost lodge orders.</div>
+
+  <div class="sec-head">Our Daily Schedule</div>
+  <div class="sec-sub">Five Rounds — Every Day</div>
+
+  <div class="schedule-block dark-1">
+    <div class="schedule-time">Morning</div>
+    <div class="schedule-name">System Check + Measurements + Plant Inspection</div>
+    <div class="schedule-body">
+      1. System walk: Circulation running, autosyphons cycling, fish active, temps recorded.<br>
+      2. Daily measurements: pH, nitrate, nitrite, water temp, air temp.<br>
+      3. Weekly measurements: Full chemistry — ammonia, EC, Ca, Mg, K, Mn, Fe.<br>
+      4. Autosyphon check: Time at least one cycle per row. Check water height.<br>
+      5. Full plant inspection: Walk every plant. Leaf colour, angle, firmness, growth rate. Check undersides. Note anything different. All canopy management done now.
+    </div>
+  </div>
+
+  <div class="schedule-block dark-2">
+    <div class="schedule-time">Mid-Morning (~10:30)</div>
+    <div class="schedule-name">Harvest + Troubleshooting</div>
+    <div class="schedule-body">Harvest anything ready. Package for lodge delivery. Address any issues spotted in the morning round.</div>
+  </div>
+
+  <div class="schedule-block dark-3">
+    <div class="schedule-time">Midday</div>
+    <div class="schedule-name">System Check + Temperature Monitor</div>
+    <div class="schedule-body">Quick walk. Check and record air and water temperature. Check on any flagged plants.</div>
+  </div>
+
+  <div class="schedule-block dark-4">
+    <div class="schedule-time">Afternoon</div>
+    <div class="schedule-name">Secondary Inspection + Preparation for Evening</div>
+    <div class="schedule-body">Walk the system again — a second look catches things the morning missed. Check temperature. Any remaining harvest or packaging.</div>
+  </div>
+
+  <div class="schedule-block dark-5">
+    <div class="schedule-time">Evening</div>
+    <div class="schedule-name">Close Up + Daily Notes</div>
+    <div class="schedule-body">Close all roll-up sides 30 minutes before sunset. Close fan and cooler ends. Record water temperature. Write daily notes: What looked different? Did anything concern you? Photograph anything unusual — compare tomorrow.</div>
+  </div>
+
+  <div class="callout gold" style="margin-top:14px"><div class="callout-label">Our Notes</div>Our notes are the farm's memory. They show patterns no single day reveals.</div>
+
+  <div class="flow-row">
+    <span class="flow-pill">Morning</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Mid-morning</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Midday</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Afternoon</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Evening</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Notes</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Repeat</span>
+  </div>
+</div>
+
+<!-- GUIDE 2 — Daily and Weekly Checks -->
+<div id="g2" class="guide-section">
+  <div class="guide-number">Guide 2</div>
+  <div class="guide-title">Daily and Weekly Checks</div>
+  <div class="guide-subtitle">Know the System. Catch Problems Early. Do It Every Day.</div>
+
+  <div class="callout dark"><div class="callout-label">The Philosophy</div><strong>You Cannot Manage What You Do Not Measure.</strong><br>Proactive farming means knowing our system so well that anything unusual stands out immediately. In an aquaponics system, everything is connected — the fish feed the bacteria, the bacteria feed the plants, the water ties it all together. When one part weakens, the whole system pays for it.</div>
+
+  <div class="callout gold"><div class="callout-label">The Golden Rule of Daily Checks</div>If something has changed since yesterday — write it down. If you are not sure whether it matters — write it down. You do not need to know the cause. An observation in your head helps no one. Written down, it becomes a data point — and data points become understanding.</div>
+
+  <div class="sec-head">A — Daily Checks</div>
+
+  <div class="sec-head" style="font-size:9px;color:var(--muted);border-bottom:1px solid var(--border)">A1 — Temperature and Weather · Three Times Daily</div>
+  <div class="body-text">Temperature is the most important number on this farm — it controls fish growth, bacterial function, and how quickly lettuce bolts. Record air temperature (inside and outside), water temperature, and weather at every morning, midday, and evening check.</div>
+  <table class="guide-table">
+    <tr><th>Time</th><th>What to Check</th><th>Why It Matters</th></tr>
+    <tr><td><strong>Morning</strong></td><td>Air temp inside &amp; outside · Water temp · Weather · Fan status</td><td>Morning water temp is the most critical reading. Below 20°C and fish may already be stressed.</td></tr>
+    <tr><td><strong>Midday</strong></td><td>Air temp inside &amp; outside · Water temp · Fan status</td><td>Air above 40°C requires immediate action — open all sides and run the fan.</td></tr>
+    <tr><td><strong>Evening</strong></td><td>Air temp inside · Water temp · Weather</td><td>Evening temp tells us how much heat is stored for the night. Close sides 30 min before sunset.</td></tr>
+  </table>
+  <div class="callout red"><div class="callout-label">Cascade Warning</div>Below 20°C feeding slows. <strong>Below 17°C tilapia stop feeding entirely — EMERGENCY, close everything, contact management.</strong> Above 30°C heat stress. Above 32°C risk of mass mortality — EMERGENCY. Target: 25–28°C.</div>
+
+  <div class="sec-head" style="font-size:9px;color:var(--muted);border-bottom:1px solid var(--border)">A2 — pH and Daily Water Chemistry · Every Morning</div>
+  <div class="body-text">pH is the master variable of aquaponics — too high and plants cannot absorb nutrients; too low and the bacteria begin to fail. Test every morning and note any trend: a reading in range today that has moved 0.4 points in three days needs attention.</div>
+  <table class="guide-table">
+    <tr><th>What to Check</th><th>Target</th><th>Action if Outside Range</th></tr>
+    <tr><td>pH</td><td class="target">6.8–7.4 (aim 7.0)</td><td>Above 7.4: check whether borehole water has been added — it pushes pH up — and expect plant deficiencies. Below 6.8: watch it; below 6.5 the bacteria are under stress.</td></tr>
+    <tr><td>Nitrate (NO₃)</td><td class="target">25–50 ppm</td><td>Very low: check fish feeding. Very high: reduce feeding or partial water change.</td></tr>
+    <tr><td>Nitrite (NO₂)</td><td class="target">0.0 ppm</td><td class="danger">Above 0.5 ppm: toxic. Increase aeration, reduce feeding, contact management.</td></tr>
+  </table>
+
+  <div class="sec-head" style="font-size:9px;color:var(--muted);border-bottom:1px solid var(--border)">A3 — Full Plant Inspection · Every Morning</div>
+  <div class="body-text">Walk every plant — not most of them, every one. You are not looking for obvious problems. You are looking for small differences: a leaf slightly more yellow than yesterday, a plant whose angle has changed. Those small differences are the farm speaking. Listen to them.</div>
+  <div class="body-text"><strong>Check:</strong> Leaf colour · Leaf angle (drooping = stress) · Leaf firmness · Growth rate · Undersides of leaves for pests · Canopy management done now</div>
+  <div class="callout red"><div class="callout-label">Lettuce — Taste Every Bed, Every Day</div>Pick one leaf from a few plants in each bed. Mild and slightly sweet is correct. <strong>Any bitterness — harvest that bed today.</strong> In Shorobe's heat the window may be as short as 5–7 days.</div>
+
+  <div class="sec-head" style="font-size:9px;color:var(--muted);border-bottom:1px solid var(--border)">A4 — Autosyphon Check · Three Times Daily</div>
+  <div class="body-text">Think of the gravel bed as a lung. Check every row, every day. Row 6 is our benchmark.</div>
+  <div class="body-text"><strong>Check:</strong> Time at least one complete flood-drain cycle per row · Check water height (50–75mm dry zone must be visible) · Check for algae on gravel surface of any row · Target: 15–18 min cycle · Above 20 min = investigate</div>
+  <div class="callout green">Consistency is everything. When all 6 rows are identical, any deviation stands out immediately. If a row is out of spec, adjust and re-time it the same day.</div>
+
+  <div class="sec-head" style="font-size:9px;color:var(--muted);border-bottom:1px solid var(--border)">A5 — Fish Check · Every Morning, Observe at Each Round</div>
+  <div class="body-text">The fish are the engine of this system — they produce the ammonia that feeds the bacteria, which feeds the plants. They are also part of our product: our lodge clients are buying food grown in a system where these fish are thriving.</div>
+  <div class="callout gold"><div class="callout-label">The Fish Are Part of Our Product</div>We must know the number alive, their approximate weight, and their health status at all times. <strong>Every death must be logged the same day — not on Monday, not at the end of the week.</strong></div>
+  <div class="body-text">Every morning: Are fish active and feeding? Swimming normally — not listing, gasping, or sitting at the bottom? Any visible disease signs? Count and remove any dead fish immediately and record in the farm log.</div>
+
+  <div class="sec-head" style="font-size:9px;color:var(--muted);border-bottom:1px solid var(--border)">A6 — Daily System Checklist · Morning and Evening</div>
+  <div class="body-text">Complete this checklist twice daily. Write OK if all is fine. Write what you found and what you did if something needed attention.</div>
+  <table class="guide-table">
+    <tr><th>Check Item</th><th>Morning — Time &amp; Result</th><th>Evening — Time &amp; Result</th></tr>
+    <tr><td>Water running (circulation pumps active)</td><td></td><td></td></tr>
+    <tr><td>Air blower on (DWC aeration)</td><td></td><td></td></tr>
+    <tr><td>Bubbles visible in DWC beds</td><td></td><td></td></tr>
+    <tr><td>Sump full — water level normal</td><td></td><td></td></tr>
+    <tr><td>Temperature — fish tank recorded</td><td></td><td></td></tr>
+    <tr><td>Fish feeding and swimming normally</td><td></td><td></td></tr>
+    <tr><td>Dead fish removed (if any)</td><td></td><td></td></tr>
+    <tr><td>No leaks or runovers anywhere</td><td></td><td></td></tr>
+    <tr><td>Pests — any signs on plants</td><td></td><td></td></tr>
+    <tr><td>System clean — no debris or buildup</td><td></td><td></td></tr>
+    <tr><td>Nutrient bins full</td><td></td><td></td></tr>
+    <tr><td>Water clear and no bad smell</td><td></td><td></td></tr>
+  </table>
+
+  <div class="sec-head">B — Weekly Checks</div>
+  <div class="sec-head" style="font-size:9px;color:var(--muted);border-bottom:1px solid var(--border)">B1 — Full Water Chemistry · Once a Week</div>
+  <div class="body-text">Daily checks cover pH, nitrate, nitrite, and temperature. Once a week we test the full suite — whether plants are getting everything they need and whether the system is in long-term balance.</div>
+  <table class="guide-table">
+    <tr><th>Parameter</th><th>Target</th><th>Deficiency Sign</th><th>Action if Outside Range</th></tr>
+    <tr><td>Ammonia (NH₃)</td><td class="target">&lt; 0.5 ppm</td><td>—</td><td>Above 1 ppm: reduce feeding, increase aeration. Above 2 ppm: emergency.</td></tr>
+    <tr><td>EC</td><td class="target">Stable trend</td><td>Low EC: depleting nutrients</td><td>Compare week to week for trends.</td></tr>
+    <tr><td>Calcium (Ca)</td><td class="target">Adequate</td><td>Tip burn, distorted new growth</td><td>Aquaponics-safe Ca supplement.</td></tr>
+    <tr><td>Magnesium (Mg)</td><td class="target">Adequate</td><td>Yellowing between leaf veins</td><td>Aquaponics-safe Mg supplement.</td></tr>
+    <tr><td>Potassium (K)</td><td class="target">Adequate</td><td>Browning leaf edges</td><td>Aquaponics-safe K supplement.</td></tr>
+    <tr><td>Iron (Fe)</td><td class="target">Adequate</td><td>Yellowing new leaves, veins stay green</td><td>Usually caused by pH above the farm’s range of 7.4.</td></tr>
+  </table>
+
+  <div class="sec-head" style="font-size:9px;color:var(--muted);border-bottom:1px solid var(--border)">B2 — Average Fish Weight · Once a Week</div>
+  <div class="body-text">Tracking fish weight tells us whether fish are growing at the right rate, whether feeding is correct, and how close we are to harvest size. Weigh a sample of at least 10 fish and record the average. KSBA's benchmark: male Nile tilapia should grow from fingerling to about 350 g in 6 months — that works out to roughly 13 g a week on average. Feed target (KSBA): 1% of total body weight per day, split over 3 feeds.</div>
+
+  <div class="flow-row alt" style="margin-top:16px">
+    <span class="flow-pill">Morning: temps + pH + plants + syphons + fish</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Midday: temps + syphons + checklist</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Afternoon: second look</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Evening: temps + close up + notes</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Weekly: full chemistry + fish weight</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Monday: report to management</span>
+  </div>
+
+  <div class="callout dark" style="margin-top:14px"><div class="callout-label">Immerse Yourself in This System</div>The best aquaponics farmers spend time in the greenhouse — not always with a clipboard, but watching, thinking, noticing. What does this system sound like when everything is working? You cannot learn that from a guide. You learn it by being present, every day, and paying attention. That is the craft we are building here.</div>
+</div>
+
+<!-- GUIDE 3 — Greenhouse Temperature -->
+<div id="g3" class="guide-section">
+  <div class="guide-number">Guide 3</div>
+  <div class="guide-title">Greenhouse Temperature Control</div>
+  <div class="guide-subtitle">Temperature Management — All Seasons</div>
+
+  <div class="callout dark"><div class="callout-label">Our Built-In Advantage</div><strong>30,000 Litres of Water + Concrete Floor = A Natural Heater</strong><br>Our 30,000 litres of water and concrete floor act as a passive thermal battery — absorbing heat during the day and releasing it slowly at night. A daytime air temperature of 30–35°C is actually desirable — that stored heat carries us through the cooler evening hours.</div>
+
+  <div class="sec-head">Our Safe Temperature Ranges</div>
+  <div class="sec-sub">Air and Water — Know the Numbers</div>
+  <table class="guide-table">
+    <tr><th></th><th>Optimal</th><th>Acceptable</th><th>Marginal</th><th>Danger</th></tr>
+    <tr><td><strong>Air</strong></td><td class="target">18–35°C</td><td>14–40°C</td><td>12–14°C short term</td><td class="danger">Below 0°C or above 40°C</td></tr>
+    <tr><td><strong>Water</strong></td><td class="target">25–28°C</td><td>20–30°C</td><td>17–20°C (feeding slows)</td><td class="danger">Below 17°C — CASCADE</td></tr>
+  </table>
+
+  <div class="callout red"><div class="callout-label">Cascade Failure — Know This</div>When water drops below 17°C, our tilapia <strong>stop feeding entirely</strong>. No feeding = no ammonia = no nitrates = <strong>plants starve</strong>. Water temperature is our most critical number. Below 17°C is an emergency — close everything and contact management immediately.</div>
+
+  <div class="sec-head">Winter Setup</div>
+  <div class="sec-sub">Remove Shade Cloth. Retain Heat. Manage Sides.</div>
+  <ul style="margin:0 0 14px 20px;font-size:13px;line-height:2;color:var(--text)">
+    <li>Remove all sunshade cloth.</li>
+    <li>Keep all roll-up sides closed from sunset to sunrise.</li>
+    <li>Close or cover fan end and evaporative cooler end in winter.</li>
+    <li>Do not open sides until outside temp equals or exceeds inside temp.</li>
+  </ul>
+
+  <div class="sec-head">Winter Daily Decision Guide</div>
+  <div class="sec-sub">The Simple Rule — Winter Only</div>
+  <table class="guide-table">
+    <tr><th>Situation</th><th>Action</th></tr>
+    <tr><td>Outside temp &lt; Inside temp (morning)</td><td>Keep sides closed</td></tr>
+    <tr><td>Outside temp ≥ Inside temp (morning)</td><td>Open sides gradually</td></tr>
+    <tr><td>Inside air 30–35°C during day</td><td class="target">Ideal — retain this heat for the night</td></tr>
+    <tr><td>Inside air above 38°C (no cooler)</td><td class="warn">Open sides fully for cross-ventilation</td></tr>
+    <tr><td>Water temp below 20°C</td><td class="warn">Close everything — monitor closely</td></tr>
+    <tr><td>Water temp below 17°C</td><td class="danger">EMERGENCY — heat pump is urgent</td></tr>
+  </table>
+
+  <div class="flow-row alt">
+    <span class="flow-pill">Check temps</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Open or close sides</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Aim for 30–35°C midday</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Close before sunset</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Log everything</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Repeat</span>
+  </div>
+
+  <div class="sec-head" style="margin-top:28px">Summer Heat Protocol — Pad-Fan Cooler</div>
+  <div class="sec-sub">⚠️ Cooler changes everything — sides must be CLOSED</div>
+
+  <div class="callout red" style="margin-bottom:16px"><div class="callout-label">Critical — Read This First</div>When the evaporative cooler runs, <strong>ALL roll-up sides must be CLOSED.</strong> The fan pulls air through the wet pads on the opposite wall. Open sides short-circuit the airflow — no negative pressure, no cooling. This is the opposite of winter cross-ventilation. Do not open sides and run the cooler at the same time.</div>
+
+  <div class="sec-sub" style="margin-top:16px">Step-by-Step Decision Ladder</div>
+  <table class="guide-table">
+    <tr><th>Inside Air Temp</th><th>What To Do</th></tr>
+    <tr><td>Below 30°C</td><td class="target">No action — sides open as normal for cross-ventilation</td></tr>
+    <tr><td>30–33°C</td><td>Monitor. If sunny, deploy shade cloth on roof.</td></tr>
+    <tr><td>33–35°C</td><td class="warn">Deploy shade cloth now if not already on. Keep watching.</td></tr>
+    <tr><td>35°C+ (Yolo Wonder alert)</td><td class="danger"><strong>CLOSE ALL SIDES → Cooler ON → Exhaust fan ON → Shade cloth ON</strong></td></tr>
+    <tr><td>38–40°C</td><td class="danger">All of the above at full power. Check cooler water reservoir. Call management.</td></tr>
+    <tr><td>Above 40°C</td><td class="danger"><strong>EMERGENCY.</strong> All systems on. Move pepper seedlings indoors. Call Bruce immediately.</td></tr>
+  </table>
+
+  <div class="sec-sub" style="margin-top:16px">Summer Setup Checklist</div>
+  <ul style="margin:0 0 14px 20px;font-size:13px;line-height:2;color:var(--text)">
+    <li>Install 30–40% shade cloth on the <strong>exterior</strong> of the roof before hot season starts.</li>
+    <li>Check cooler water reservoir is full at the start of each day.</li>
+    <li>Check cooler pads are clean — clogged pads reduce cooling efficiency drastically.</li>
+    <li>Make sure exhaust fan vent (opposite end from pads) is unobstructed.</li>
+    <li>Shade cloth + cooler together give ~18% better cooling than either alone.</li>
+  </ul>
+
+  <div class="flow-row alt">
+    <span class="flow-pill">Temp hits 35°C</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Close all sides</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Cooler + fan ON</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Shade cloth ON</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Log + monitor</span>
+  </div>
+</div>
+
+<!-- GUIDE 4 — Troubleshooting -->
+<div id="g4" class="guide-section">
+  <div class="guide-number">Guide 4</div>
+  <div class="guide-title">See It. Question It. Solve It.</div>
+  <div class="guide-subtitle">Farm Troubleshooting</div>
+
+  <div class="callout dark"><div class="callout-label">The Idea</div><strong>The Most Powerful Question on Our Farm Is: Why Is That Different?</strong><br>When we see something unexpected — a plant that looks different, a row behaving differently — that difference is a clue. Every clue has an answer we can find together. This guide is about how we think through problems systematically, so we fix the right thing the first time.</div>
+
+  <div class="check-list">
+    <div class="check-item"><div class="check-when" style="background:var(--sidebar);color:#fff;padding:4px 8px;border-radius:4px;font-size:10px;min-width:70px;text-align:center">STEP 1</div><div><strong>See It</strong><br>Notice something different — from yesterday, from a neighbouring row, from what we expect.</div></div>
+    <div class="check-item"><div class="check-when" style="background:var(--green-mid);color:#fff;padding:4px 8px;border-radius:4px;font-size:10px;min-width:70px;text-align:center">STEP 2</div><div><strong>Question It</strong><br>Stop and ask why. What is different here? When did this start? Is this one plant, one row, or spreading? Has anything changed recently?</div></div>
+    <div class="check-item"><div class="check-when" style="background:var(--green-light);color:#fff;padding:4px 8px;border-radius:4px;font-size:10px;min-width:70px;text-align:center">STEP 3</div><div><strong>Investigate</strong><br>Compare the problem area to a healthy area. Check water level and autosyphon cycle. Test pH and nutrients. Inspect roots, leaf undersides, stem colour. Photograph it.</div></div>
+    <div class="check-item"><div class="check-when" style="background:var(--gold);color:#1C3A2A;padding:4px 8px;border-radius:4px;font-size:10px;min-width:70px;text-align:center">STEP 4</div><div><strong>Conclude</strong><br>Form the best explanation from what we found. If unsure — two possible causes and investigate both. Still unsure? Photograph, document, contact Colin at KSBA.</div></div>
+    <div class="check-item"><div class="check-when" style="background:var(--red);color:#fff;padding:4px 8px;border-radius:4px;font-size:10px;min-width:70px;text-align:center">STEP 5</div><div><strong>Act — One Change at a Time</strong><br>Make one change only. Observe for 24–48 hours. Record what was changed and when. Better, same, or worse?</div></div>
+  </div>
+
+  <div class="sec-head">Examples From Our Farm</div>
+  <div class="sec-sub">Applying the Five Steps to What We See</div>
+  <table class="guide-table">
+    <tr><th>What We See</th><th>Question to Ask</th><th>What to Investigate</th></tr>
+    <tr><td>Two gravel rows — same species, same age — different health</td><td>What is different between these rows?</td><td>Compare autosyphon cycle time and water level in each row.</td></tr>
+    <tr><td>Algae on surface of one gravel row but not others</td><td>Why is this surface wet enough for algae?</td><td>Algae needs light and moisture. Surface moisture = water level too high. Check standpipe.</td></tr>
+    <tr><td>DWC bed with mixed varieties producing inconsistently</td><td>Are the varieties affecting each other?</td><td>Keep one variety per bed. Isolate the variable. Prevents disease spread.</td></tr>
+    <tr><td>Lettuce bolting faster than expected</td><td>Is this variety more heat-sensitive right now?</td><td>Check water temp, air temp, days since transplant.</td></tr>
+  </table>
+
+  <div class="callout gold"><div class="callout-label">The Golden Rule</div><strong>One variable. One change. Watch what happens.</strong> This is how we learn what our farm is telling us — together.</div>
+
+  <div class="flow-row">
+    <span class="flow-pill">See it</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Question it</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Investigate</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Conclude</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Act</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Watch</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Learn</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Repeat</span>
+  </div>
+</div>
+
+<!-- GUIDE 5 — Monday Report -->
+<div id="g5" class="guide-section">
+  <div class="guide-number">Guide 5</div>
+  <div class="guide-title">The Monday Report</div>
+  <div class="guide-subtitle">Why It Matters — and What We Need From the Team</div>
+
+  <div class="sec-head">What This Is</div>
+  <div class="sec-sub">An Update Message. Every Monday Morning.</div>
+  <div class="body-text">Every Monday morning, after the farm walk, the team sends an update to management covering four things: how the plants are doing, how the system is running, what happened last week, and what the priorities are for the week ahead. It does not need to be long or perfect. It just needs to be honest and arrive every Monday morning.</div>
+
+  <div class="sec-head">Why It Matters</div>
+  <div class="sec-sub">Management Is Not on the Farm Every Day.</div>
+  <div class="body-text">The Monday report is how we work as one team across distance. Without it, management cannot see what you see — we cannot help with a problem we do not know about. This farm has three purposes — commercial, training, and proof of concept. All three depend on the farm running well and on communication flowing both ways, every week.</div>
+  <div class="callout red"><div class="callout-label">Why This Matters</div>Fixing a problem on day 3 costs almost nothing. Fixing it on day 21 may cost an entire crop and lost lodge orders.</div>
+
+  <div class="sec-head">This Is a Full-Time Job</div>
+  <div class="sec-sub">What We Are Asking of This Team Is Not Small.</div>
+  <div class="body-text">Running this system well — five rounds a day, plant inspection, timing every gravel row, tasting lettuce beds, watching the fish, recording measurements, managing temperature, harvesting at the right moment — that is a full day's work, every day. We designed this manual to give the team the knowledge to do that job well. The Monday report is the final piece — it is how the team shows management what is happening, and how management stays close enough to help.</div>
+
+  <div class="sec-head">What We Are Not Asking For</div>
+  <div class="sec-sub">Short and Honest Is All We Need.</div>
+  <div class="body-text">We are not asking for a long document, perfect writing, or only good news. We are asking for what is real. If a bed looks wrong, write it down. If a row is out of spec, write it down. If something surprised you and you do not know why — write it down. You do not need the answer. That is what management is here for. The team that communicates is the team that succeeds.</div>
+
+  <div class="callout dark"><div class="callout-label">Non-Negotiable</div><strong>Send the report every Monday morning.</strong> Walk the farm first, then write. If something urgent happens during the week — don't wait for Monday. Send a message or photo immediately. No question is a burden. No problem is too small.</div>
+
+  <div class="flow-row alt">
+    <span class="flow-pill">Walk the farm</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Write what you see</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Send every Monday</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">We respond</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Repeat</span>
+  </div>
+</div>
+
+<!-- GUIDE 6 — Report Template -->
+<div id="g6" class="guide-section">
+  <div class="guide-number">Guide 6</div>
+  <div class="guide-title">The Monday Report</div>
+  <div class="guide-subtitle">Weekly Template</div>
+
+  <div class="sec-head">1 — Plant and Fish Status</div>
+
+  <div class="callout green"><div class="callout-label">Lettuce</div>How does each lettuce bed look this week? Bed by bed: leaf colour, growth, anything unusual?<br><br>
+  <strong>Bed 1 (Smile):</strong> ...<br>
+  <strong>Bed 2 (Multigreen):</strong> ...<br>
+  <strong>Bed 3 (Elise Prime):</strong> ...<br>
+  <strong>Bed 4 (Commander):</strong> ...<br><br>
+  How does the lettuce taste? Pick a leaf from each bed. Mild and slightly sweet is good. Any bitterness at all means harvest now.<br>
+  <em>e.g. Beds 1 and 2 taste mild and good. Bed 3 has a slight bitterness — we will harvest today.</em><br><br>
+  Is any bed close to bolting or ready to harvest? Centre stalk growing tall and thin? Leaves elongating? Which beds will you harvest this week?<br>
+  <em>e.g. Bed 2 is ready. We plan to harvest Wednesday and replant Thursday.</em>
+  </div>
+
+  <div class="callout gold"><div class="callout-label">Tomatoes</div>How are the tomato plants looking? Suckers pinched daily? Leader straight and tied? Any unusual leaf colour, wilting, or pests?<br>
+  <em>e.g. All plants look healthy. Pinching suckers daily. T3 has a few yellowing lower leaves — removed them.</em><br><br>
+  How much fruit is on the plants right now? How many clusters forming or ripening? Any fruit ready this week?<br>
+  <em>e.g. T1 and T2 have ripe fruit on lower clusters — harvesting today. T3 and T4 are forming fruit but not yet ripe.</em><br><br>
+  Did you notice anything unusual about any of the plants this week?<br>
+  <em>e.g. Nothing unusual this week. — OR — One tomato plant has small white spots on the underside of leaves. Photo attached.</em>
+  </div>
+
+  <div class="callout blue"><div class="callout-label">Fish</div>How many fish do we have, what is the average size, and were there any deaths this week? Total alive, deaths and causes, record in farm log.<br>
+  <em>e.g. 1,143 fish remaining. 2 deaths this week — 1 on Tuesday (heat stress), 1 on Thursday (cause unclear). Both logged in the data sheet.</em><br><br>
+  How are the fish feeding and behaving? Active at feeding time? Swimming normally? Any spots, wounds, or unusual behaviour?<br>
+  <em>e.g. Fish feeding well all week, very active at feeding time. Swimming normally, no unusual behaviour.</em>
+  </div>
+
+  <div class="sec-head">2 — System Status</div>
+
+  <div class="callout green"><div class="callout-label">Gravel Beds</div>How are the 6 gravel rows cycling this week? Time at least one cycle per row. Target: 15–18 min, 50–75mm dry zone.<br>
+  <em>e.g. Rows 1–4 and 6 all cycling at 16–17 min. Row 5 is running at 21 min — we adjusted the inflow valve.</em><br><br>
+  Is there anything wrong with any row — water too high, algae on the surface, syphon not triggering?<br>
+  <em>e.g. All rows have a clear dry zone. No algae. — OR — Row 3 had algae on the surface — standpipe was too high. Adjusted it.</em>
+  </div>
+
+  <div class="callout gold"><div class="callout-label">Water Chemistry and Temperature</div>What were your water readings this week? pH, water temp, air temp, and any other parameters tested.<br>
+  <em>e.g. pH: 7.0 · Water temp: 26°C · Air temp: 31°C · Ammonia: 0 · Nitrate: 80ppm — all normal.</em><br><br>
+  <strong>IMPORTANT:</strong> If water temperature drops below 17°C at any point, contact management immediately. Do not wait for Monday.
+  </div>
+
+  <div class="sec-head">3 — Last Week</div>
+  <div class="callout green"><div class="callout-label">What Did the Team Do This Week?</div>Beyond the daily routine — harvests, replanting, repairs, adjustments, cleaning.<br>
+  <em>e.g. Harvested Bed 1 and Bed 3 on Wednesday. Replanted with new seedlings Thursday. Adjusted standpipe on Row 5. Cleaned the fish tank inlet.</em><br><br>
+  How did it go? Was anything difficult? What worked well? What was harder or took longer than expected?<br>
+  <em>e.g. The replanting went smoothly. Adjusting Row 5 took longer than expected — eventually fixed by cleaning the inlet pipe.</em><br><br>
+  Did anything surprise you or behave differently from what you expected?<br>
+  <em>e.g. Commander lettuce in Bed 4 is tasting bitter much earlier than the 50-day window. Something to watch.</em>
+  </div>
+
+  <div class="sec-head">4 — This Week</div>
+  <div class="callout gold"><div class="callout-label">Priorities for This Week</div>Most important tasks in order of urgency.<br>
+  <em>e.g. 1. Harvest Bed 2 — lettuce tasting slightly bitter. 2. Check Row 5 cycle time again. 3. Replant Bed 1 with new seedlings by Thursday.</em><br><br>
+  Is there anything you need from management this week? Any questions, materials needed, or situations developing?<br>
+  <em>e.g. Nothing needed this week. — OR — We are running low on seedling mix. Can we order more? Also unsure about the white spots on T2 — photo attached.</em>
+  </div>
+
+  <div class="flow-row alt" style="margin-top:16px">
+    <span class="flow-pill">Walk the farm</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Write what you see</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Send every Monday</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">We respond</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Repeat</span>
+  </div>
+
+  <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:32px;padding-top:20px;border-top:1px solid var(--border)">Delta Aquaponics Farm &nbsp;|&nbsp; Shorobe, Botswana &nbsp;|&nbsp; Delta Eco Concerns &nbsp;|&nbsp; May 2026</div>
+</div>
+
+<!-- GUIDE 7 — Tomato Pruning -->
+<div id="g7" class="guide-section">
+  <div class="guide-number">Guide 7</div>
+  <div class="guide-title">Indeterminate Tomato Pruning</div>
+  <div class="guide-subtitle">Daily Farm Protocol</div>
+
+  <div class="callout blue"><div class="callout-label">Video Reference — Rewatch Before Your Next Pruning Session</div><strong>https://www.youtube.com/watch?v=LdF1f630mRA</strong><br>Tomato pruning is not a once-a-week task. It is part of our daily farm routine — the same as feeding fish or checking water. Every day, every plant.</div>
+
+  <div class="check-list">
+    <div class="check-item"><div class="check-when">DAILY</div><div><strong>Pinch Out Suckers</strong><br>Walk each plant. At every V-junction where a leaf meets the main stem, check for a sucker. Pinch it off immediately. Daily pinching keeps each one small and quick — skip days and they multiply.</div></div>
+    <div class="check-item"><div class="check-when">AS NEEDED</div><div><strong>Remove Lower Leaves</strong><br>Remove leaves below the lowest fruit cluster, yellowing leaves, and anything touching the growing media. These no longer contribute to fruit — they trap moisture and block airflow.</div></div>
+    <div class="check-item"><div class="check-when">EVERY FEW DAYS</div><div><strong>Tie to String</strong><br>As the main stem grows, keep it tied to the vertical support string using clips or soft ties. The string carries the weight — not the plant.</div></div>
+  </div>
+
+  <div class="sec-head">The Fruiting Column</div>
+  <div class="sec-sub">Harvest, Lower, Grow — Continuously</div>
+  <div class="body-text">Think of our plant as a living column: the stem is the center, the leaves form the outer diameter, and the fruit clusters grow inside. <strong>Keep that column at waist-to-shoulder height at all times.</strong></div>
+
+  <ol style="margin:0 0 14px 20px;font-size:13px;line-height:2;color:var(--text)">
+    <li>Harvest ripe fruit from the lower section.</li>
+    <li>Remove the leaves from that section — it becomes bare stem.</li>
+    <li>Lower that bare stem and spiral it gently around the outer edge of the barrel at ground level.</li>
+    <li>At the crown, choose the strongest sucker in the top V-junction to become our new leader.</li>
+    <li>Train this new leader straight up. Pinch all other suckers.</li>
+    <li>As this new section fills with fruit, repeat the cycle.</li>
+  </ol>
+
+  <div class="callout gold"><div class="callout-label">Note on the Line</div>The line zigzags slightly from node to stem to node — that is normal.</div>
+
+  <div class="flow-row">
+    <span class="flow-pill">Harvest</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Remove leaves</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Lower and coil</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Choose new leader</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Single stem grows</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">New fruiting column</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Repeat</span>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+    <a href="docs/Chart - transplanting seedlings.pdf" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;text-decoration:none;color:#1c1c1c">
+      <span style="font-size:20px;flex-shrink:0">📐</span>
+      <div><div style="font-size:13px;font-weight:600">Transplanting Seedlings — KSBA Chart</div><div style="font-size:11px;color:#888;margin-top:2px">Step-by-step transplanting process for gravel barrel crops</div></div>
+    </a>
+    <a href="docs/Chart - planting in gravel barrels.pdf" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;text-decoration:none;color:#1c1c1c">
+      <span style="font-size:20px;flex-shrink:0">📐</span>
+      <div><div style="font-size:13px;font-weight:600">Planting in Gravel Barrels — KSBA Chart</div><div style="font-size:11px;color:#888;margin-top:2px">Barrel planting depth, spacing, and root zone setup</div></div>
+    </a>
+  </div>
+</div>
+
+<!-- GUIDE 8 — DWC Lettuce -->
+<div id="g8" class="guide-section">
+  <div class="guide-number">Guide 8</div>
+  <div class="guide-title">DWC Lettuce — The Conveyor Belt</div>
+  <div class="guide-subtitle">Continuous Harvest Protocol</div>
+
+  <div class="callout dark"><div class="callout-label">The Philosophy</div><strong>Never Run Out. Never Bolt. Never Stop Selling.</strong><br>Our DWC system is a production line, not a garden. There must always be lettuce ready to harvest and deliver to our lodge clients every week without gaps. Stagger our planting and we harvest every week, reliably, professionally.</div>
+
+  <a href="docs/crop-map.html" target="_blank" style="display:flex;align-items:center;gap:11px;background:#f5f0e8;border:1.5px solid #dcd6c8;border-radius:10px;padding:11px 14px;text-decoration:none;color:#1c1c1c;margin:10px 0">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1a3d1b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+    <div><div style="font-size:13px;font-weight:800;color:#1a3d1b">The farm at a glance — floor plan</div><div style="font-size:11px;color:#7a7a6a;margin-top:2px">Top-down map of every bed, row and barrel. The <strong>live</strong> version — coloured by what's growing, ready, or at risk right now — is in the app under <strong>Our Crops &rarr; Farm map</strong>.</div></div>
+  </a>
+
+  <div class="sec-head">Our Four Varieties</div>
+  <div class="sec-sub">What We Grow and Why</div>
+  <table class="guide-table">
+    <tr><th>Variety</th><th>Type</th><th>Summer Days</th><th>Harvest</th><th>Purpose</th></tr>
+    <tr><td><strong>Multigreen 1</strong></td><td>Frilly loose leaf</td><td class="target">35–50 days</td><td>Cut-and-come-again</td><td>Heat-resistant workhorse</td></tr>
+    <tr><td><strong>Smile</strong></td><td>Oak leaf</td><td class="target">30–40 days</td><td>Cut-and-come-again</td><td>Presentation variety</td></tr>
+    <tr><td><strong>Elise Prime</strong></td><td>Butterhead</td><td class="target">30–40 days</td><td>Cut-and-come-again</td><td>Proven on our farm</td></tr>
+    <tr><td><strong>Commander</strong></td><td>Crisphead</td><td class="target">50–55 days</td><td>Whole head</td><td>Premium lodge product</td></tr>
+  </table>
+
+  <div class="sec-head">The Conveyor Belt</div>
+  <div class="sec-sub">One Bed Always Planting, One Bed Always Harvesting</div>
+  <div class="body-text">One variety per bed, planting dates staggered so each bed is at a different stage at all times.</div>
+  <table class="guide-table">
+    <tr><th>Bed</th><th>Variety</th><th>Planting</th><th>Harvest Begins</th><th>Pull &amp; Replant</th></tr>
+    <tr><td>Bed 1</td><td>Smile (30–40 days)</td><td>Week 1</td><td class="target">Week 5</td><td>Week 6–7</td></tr>
+    <tr><td>Bed 2</td><td>Multigreen 1 (35–50 days)</td><td>Week 2</td><td class="target">Week 6–7</td><td>Week 7–8</td></tr>
+    <tr><td>Bed 3</td><td>Elise Prime (30–40 days)</td><td>Week 3</td><td class="target">Week 7–8</td><td>Week 8–9</td></tr>
+    <tr><td>Bed 4</td><td>Commander (50–55 days)</td><td>Week 4</td><td class="target">Week 9–10</td><td>Week 10–11</td></tr>
+  </table>
+
+  <div class="sec-head">Bolting — Our Biggest Risk</div>
+  <div class="sec-sub">Know It. Watch For It. Act Before It Happens.</div>
+  <div class="body-text">Once a plant bolts, the leaves turn bitter and we cannot sell it. In Shorobe's heat this happens faster than the seed packet says.</div>
+  <div class="body-text"><strong>Signs:</strong> centre stalk growing tall and thin, leaves elongating, bitter taste.<br><strong>Triggers:</strong> air temp above 24°C, water temp above 22°C, plants left past their window.</div>
+  <div class="callout red"><div class="callout-label">Critical — Shorobe Heat Warning</div>In Shorobe's heat our harvest window may be as short as <strong>5–7 days</strong>. <strong>Taste daily — everyone's responsibility.</strong></div>
+
+  <div class="flow-row">
+    <span class="flow-pill">Seed</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Germinate</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Transplant</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Grow</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Taste daily</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Harvest at peak</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Pull</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Replant</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Repeat</span>
+  </div>
+
+  <div class="sec-head">How to Actually Harvest</div>
+  <div class="sec-sub">Two Methods — Know Which One Each Bed Needs</div>
+  <div class="body-text">Our beds are not all harvested the same way. Most are <strong>cut-and-come-again</strong> — you take leaves and the plant keeps growing for another cut. One (the crisphead) is a <strong>whole-head</strong> crop — you cut it once and it is finished. Using the wrong method on a bed either wastes the plant or ruins the leaves.</div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0">
+    <div style="flex:1;min-width:230px;background:#fff;border:1.5px solid #A5D6A7;border-radius:10px;overflow:hidden">
+      <div style="background:var(--green-mid);color:#fff;padding:8px 13px;font-weight:800;font-size:13px">Cut-and-come-again</div>
+      <div style="padding:12px 13px">
+        <div style="font-size:11px;color:#5a7a5f;font-weight:700;margin-bottom:8px">Smile · Multigreen · Elise Prime (leaf)</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 12px">
+          <div style="text-align:center">
+            <div style="width:58px;height:58px;border-radius:50%;border:3px solid var(--gold);background:repeating-radial-gradient(circle,var(--green-pale) 0 6px,#fff 6px 9px);position:relative;margin:0 auto">
+              <div style="position:absolute;inset:20px;border-radius:50%;background:var(--green-mid)"></div>
+            </div>
+            <div style="font-size:10px;color:#888;margin-top:4px">Take OUTER<br>ring only</div>
+          </div>
+          <div style="font-size:20px;color:var(--gold)">→</div>
+          <div style="text-align:center">
+            <div style="width:58px;height:58px;border-radius:50%;border:3px solid var(--green-mid);background:var(--green-pale);position:relative;margin:0 auto">
+              <div style="position:absolute;inset:14px;border-radius:50%;background:var(--green-mid)"></div>
+            </div>
+            <div style="font-size:10px;color:#888;margin-top:4px">Centre keeps<br>growing</div>
+          </div>
+        </div>
+        <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#333">
+          <li>Cut only the <strong>outer, larger leaves</strong>.</li>
+          <li>Always leave the small centre growing.</li>
+          <li>Cut ~2–3 cm above the growing point with clean scissors.</li>
+          <li>You get <strong>3–5 cuts</strong> before the plant is spent.</li>
+        </ul>
+      </div>
+    </div>
+    <div style="flex:1;min-width:230px;background:#fff;border:1.5px solid rgba(200,168,75,.5);border-radius:10px;overflow:hidden">
+      <div style="background:var(--gold);color:#3a2e00;padding:8px 13px;font-weight:800;font-size:13px">Whole head</div>
+      <div style="padding:12px 13px">
+        <div style="font-size:11px;color:#7a6a3a;font-weight:700;margin-bottom:8px">Commander (crisphead)</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 12px">
+          <div style="text-align:center">
+            <div style="width:58px;height:58px;margin:0 auto;position:relative">
+              <div style="position:absolute;inset:6px 6px 12px;border-radius:50% 50% 46% 46%;background:var(--green-mid)"></div>
+              <div style="position:absolute;left:6px;right:6px;bottom:10px;border-top:2.5px dashed var(--gold)"></div>
+            </div>
+            <div style="font-size:10px;color:#888;margin-top:4px">Cut ONCE<br>at the base</div>
+          </div>
+          <div style="font-size:20px;color:var(--gold)">→</div>
+          <div style="text-align:center">
+            <div style="width:58px;height:58px;border:2.5px dashed #cbb87a;border-radius:8px;margin:0 auto;display:flex;align-items:center;justify-content:center;color:#b39442;font-size:11px;font-weight:700">empty</div>
+            <div style="font-size:10px;color:#888;margin-top:4px">Pull &amp;<br>replant</div>
+          </div>
+        </div>
+        <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#333">
+          <li>Cut the <strong>whole head at the base</strong> when firm.</li>
+          <li>Harvest <strong>before</strong> any centre stalk forms.</li>
+          <li>Keep a few wrapper leaves to protect it in transit.</li>
+          <li><strong>One harvest</strong> — then pull and replant the bed.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout dark"><div class="callout-label">The One-Third Rule</div>On a cut-and-come plant, <strong>never take more than one-third of the leaves in a single cut.</strong> The leaves you leave behind are the engine that powers fast, tender regrowth. Strip it bare and it regrows slowly, weak, and stressed — and stressed leaves turn bitter.</div>
+
+  <div class="sec-head">Harvest It Right — Every Time</div>
+  <div class="sec-sub">Small Habits That Decide Quality and Price</div>
+  <div class="body-text">
+    <strong>Cut at first light.</strong> Dawn is the coolest hour — leaves are full of water, crisp, and at their sweetest. The same plant cut in the afternoon heat is limp, more bitter, and will not store for the lodge.<br><br>
+    <strong>In hot weather, cut younger and sooner.</strong> Do not wait for full size. Heat shrinks the sweet window and pushes the plant toward bolting — small, young leaves stay mild while big older ones turn harsh. This is why the app shortens the days between cuts when it is hot.<br><br>
+    <strong>Outer leaves first, centre always left.</strong> On every cut-and-come plant, work from the outside in and never cut out the growing heart.
+  </div>
+
+  <div class="callout red"><div class="callout-label">When a Plant Is Too Old — Pull It</div>A cut-and-come plant is finished after <strong>3–5 cuts</strong>, OR the moment you see any of these — whichever comes first:
+    <ul style="margin:8px 0 0;padding-left:18px;line-height:1.7">
+      <li>Regrowth is slowing — each cut gives less than the last.</li>
+      <li>Leaves are turning coarse, tough, or leathery.</li>
+      <li>The taste has turned bitter.</li>
+      <li>A stalk is rising from the centre (bolting has started).</li>
+    </ul>
+    <div style="margin-top:8px">In Shorobe's heat you may only get <strong>2–3 cuts</strong> before it is spent. An old, coarse plant sitting in the bed is money not being made — pull it and replant so the conveyor belt keeps moving.</div>
+  </div>
+
+  <div class="flow-row alt">
+    <span class="flow-pill">Cut outer leaves</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Leave the centre</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Regrows (6–9 days)</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Cut again</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">After 3–5 cuts</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Pull</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Replant</span>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+    <a href="docs/Lettuce-Crop-Table-2022_2022-11-28-075345_topp.pdf" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;text-decoration:none;color:#1c1c1c">
+      <span style="font-size:20px;flex-shrink:0">📐</span>
+      <div><div style="font-size:13px;font-weight:600">Lettuce Crop Table — Starke Ayres</div><div style="font-size:11px;color:#888;margin-top:2px">Days to harvest, spacing, and variety data for all four DWC beds</div></div>
+    </a>
+    <a href="docs/Chart - planting seed.pdf" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;text-decoration:none;color:#1c1c1c">
+      <span style="font-size:20px;flex-shrink:0">📐</span>
+      <div><div style="font-size:13px;font-weight:600">Planting Seed — KSBA Chart</div><div style="font-size:11px;color:#888;margin-top:2px">Seed sowing depth, germination conditions, and seedling timing</div></div>
+    </a>
+  </div>
+</div>
+
+<!-- GUIDE 9 — Autosyphon -->
+<div id="g9" class="guide-section">
+  <div class="guide-number">Guide 9</div>
+  <div class="guide-title">Gravel Bed Autosyphon</div>
+  <div class="guide-subtitle">Flood-Drain Cycle Protocol</div>
+
+  <div class="sec-head">Why the Cycle Exists</div>
+  <div class="sec-sub">Roots Need Water AND Oxygen — Never Both at Once</div>
+  <div class="body-text">When our gravel bed floods, water carries nutrients to the roots. When it drains, air rushes in and oxygen reaches the roots. This alternating cycle is the entire biological logic of our system.</div>
+  <div class="callout dark"><div class="callout-label">Think of It This Way</div>Think of the gravel bed as a <strong>lung</strong>. Flooding is the inhale — nutrients in. Draining is the exhale — oxygen in. A lung that never fully exhales suffocates.</div>
+
+  <div class="sec-head">The Dry Zone</div>
+  <div class="sec-sub">The Top 50–75mm of Gravel Must Always Stay Dry</div>
+  <ul style="margin:0 0 14px 20px;font-size:13px;line-height:2;color:var(--text)">
+    <li>It prevents algae on the surface.</li>
+    <li>It protects the root crown from collar rot.</li>
+    <li>It creates an air reservoir for roots to breathe.</li>
+    <li>The standpipe height controls the maximum flood level.</li>
+  </ul>
+
+  <div class="sec-head">Our Target Specifications</div>
+  <div class="sec-sub">What Every Row Should Achieve</div>
+  <table class="guide-table">
+    <tr><th>Parameter</th><th>Target</th><th>Problem Signs</th></tr>
+    <tr><td>Cycle time</td><td class="target">15–18 minutes</td><td class="warn">Above 20 min — investigate</td></tr>
+    <tr><td>Water level</td><td class="target">50–75mm below surface</td><td class="warn">Near surface — algae risk</td></tr>
+    <tr><td>Dry zone</td><td class="target">Always visible</td><td class="danger">Algae on surface — standpipe too low</td></tr>
+    <tr><td>Row 6 (benchmark)</td><td class="target">16–18 min · 50mm below · Dry zone present</td><td>All other rows must match Row 6</td></tr>
+  </table>
+
+  <!-- Autosiphon cycle diagram -->
+  <div style="background:var(--card);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px">
+    <div style="background:var(--sidebar);color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:10px 16px">📐 How the Bell Siphon Works — Flood &amp; Drain Cycle</div>
+    <svg viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;background:#f5f0e8">
+
+      <!-- ── STAGE LABELS ── -->
+      <text x="85"  y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#1C3A2A" letter-spacing="1">FILLING</text>
+      <text x="255" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#1C3A2A" letter-spacing="1">FLOODED</text>
+      <text x="425" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#1C3A2A" letter-spacing="1">SIPHON FIRES</text>
+      <text x="595" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#1C3A2A" letter-spacing="1">DRAINING</text>
+
+      <!-- stage separators -->
+      <line x1="170" y1="10" x2="170" y2="330" stroke="#ccc" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="340" y1="10" x2="340" y2="330" stroke="#ccc" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="510" y1="10" x2="510" y2="330" stroke="#ccc" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- ══ STAGE 1 — FILLING ══ -->
+      <!-- barrel outline -->
+      <rect x="30" y="40" width="110" height="190" rx="6" fill="#fff" stroke="#1C3A2A" stroke-width="2"/>
+      <!-- gravel -->
+      <rect x="31" y="155" width="108" height="74" fill="#c8b89a" opacity=".6"/>
+      <text x="85" y="200" text-anchor="middle" font-size="10" fill="#5a4a30" font-weight="600">gravel</text>
+      <!-- dry zone label -->
+      <rect x="31" y="40" width="108" height="20" fill="#f5f0e8" opacity=".8"/>
+      <text x="85" y="54" text-anchor="middle" font-size="9" fill="#888" font-style="italic">dry zone</text>
+      <!-- water level — low -->
+      <rect x="31" y="175" width="108" height="54" fill="#4fc3f7" opacity=".45"/>
+      <!-- standpipe -->
+      <rect x="76" y="100" width="8" height="130" fill="#888"/>
+      <text x="90" y="110" font-size="9" fill="#555">standpipe</text>
+      <!-- bell -->
+      <path d="M60,100 L60,220 Q85,230 110,220 L110,100 Z" fill="none" stroke="#1C3A2A" stroke-width="2" stroke-dasharray="5,3"/>
+      <text x="85" y="95" text-anchor="middle" font-size="9" fill="#1C3A2A">bell</text>
+      <!-- inlet arrow -->
+      <line x1="85" y1="245" x2="85" y2="265" stroke="#2196F3" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+      <text x="85" y="280" text-anchor="middle" font-size="10" fill="#2196F3" font-weight="700">water in</text>
+      <!-- water level annotation -->
+      <line x1="140" y1="175" x2="155" y2="165" stroke="#4fc3f7" stroke-width="1.5"/>
+      <text x="158" y="163" font-size="9" fill="#0288d1">rising</text>
+
+      <!-- ══ STAGE 2 — FLOODED ══ -->
+      <rect x="200" y="40" width="110" height="190" rx="6" fill="#fff" stroke="#1C3A2A" stroke-width="2"/>
+      <rect x="201" y="155" width="108" height="74" fill="#c8b89a" opacity=".6"/>
+      <text x="255" y="200" text-anchor="middle" font-size="10" fill="#5a4a30" font-weight="600">gravel</text>
+      <!-- dry zone -->
+      <rect x="201" y="40" width="108" height="20" fill="#f5f0e8" opacity=".8"/>
+      <text x="255" y="54" text-anchor="middle" font-size="9" fill="#888" font-style="italic">dry zone</text>
+      <!-- water HIGH — near standpipe top -->
+      <rect x="201" y="68" width="108" height="161" fill="#4fc3f7" opacity=".55"/>
+      <!-- standpipe -->
+      <rect x="246" y="80" width="8" height="150" fill="#888"/>
+      <!-- bell over standpipe -->
+      <path d="M230,75 L230,225 Q255,235 280,225 L280,75 Z" fill="none" stroke="#1C3A2A" stroke-width="2" stroke-dasharray="5,3"/>
+      <!-- at max level label -->
+      <line x1="310" y1="68" x2="320" y2="58" stroke="#4fc3f7" stroke-width="1.5"/>
+      <text x="323" y="56" font-size="9" fill="#0288d1" font-weight="700">max level</text>
+      <text x="255" y="280" text-anchor="middle" font-size="10" fill="#1C3A2A">water reaches</text>
+      <text x="255" y="292" text-anchor="middle" font-size="10" fill="#1C3A2A">standpipe top</text>
+
+      <!-- ══ STAGE 3 — SIPHON FIRES ══ -->
+      <rect x="370" y="40" width="110" height="190" rx="6" fill="#fff" stroke="#c0392b" stroke-width="2.5"/>
+      <rect x="371" y="155" width="108" height="74" fill="#c8b89a" opacity=".6"/>
+      <text x="425" y="200" text-anchor="middle" font-size="10" fill="#5a4a30" font-weight="600">gravel</text>
+      <rect x="371" y="40" width="108" height="20" fill="#f5f0e8" opacity=".8"/>
+      <text x="425" y="54" text-anchor="middle" font-size="9" fill="#888" font-style="italic">dry zone</text>
+      <!-- water level dropping -->
+      <rect x="371" y="100" width="108" height="129" fill="#4fc3f7" opacity=".55"/>
+      <!-- standpipe -->
+      <rect x="416" y="80" width="8" height="150" fill="#c0392b"/>
+      <!-- bell -->
+      <path d="M400,75 L400,225 Q425,235 450,225 L450,75 Z" fill="rgba(192,57,43,.08)" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="5,3"/>
+      <!-- drain arrow -->
+      <line x1="425" y1="265" x2="425" y2="245" stroke="#c0392b" stroke-width="3" marker-end="url(#arrowRed)"/>
+      <text x="425" y="280" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="800">SIPHON!</text>
+      <text x="425" y="293" text-anchor="middle" font-size="9" fill="#c0392b">fast drain starts</text>
+
+      <!-- ══ STAGE 4 — DRAINING ══ -->
+      <rect x="540" y="40" width="110" height="190" rx="6" fill="#fff" stroke="#1C3A2A" stroke-width="2"/>
+      <rect x="541" y="155" width="108" height="74" fill="#c8b89a" opacity=".6"/>
+      <text x="595" y="200" text-anchor="middle" font-size="10" fill="#5a4a30" font-weight="600">gravel</text>
+      <rect x="541" y="40" width="108" height="20" fill="#f5f0e8" opacity=".8"/>
+      <text x="595" y="54" text-anchor="middle" font-size="9" fill="#888" font-style="italic">dry zone</text>
+      <!-- almost empty -->
+      <rect x="541" y="205" width="108" height="24" fill="#4fc3f7" opacity=".35"/>
+      <!-- standpipe -->
+      <rect x="586" y="100" width="8" height="130" fill="#888"/>
+      <!-- bell -->
+      <path d="M570,100 L570,225 Q595,235 620,225 L620,100 Z" fill="none" stroke="#1C3A2A" stroke-width="2" stroke-dasharray="5,3"/>
+      <!-- oxygen arrow -->
+      <line x1="595" y1="245" x2="595" y2="265" stroke="#4CAF50" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+      <text x="595" y="280" text-anchor="middle" font-size="10" fill="#4CAF50" font-weight="700">oxygen in</text>
+      <text x="595" y="292" text-anchor="middle" font-size="9" fill="#4CAF50">roots breathe</text>
+
+      <!-- ── CYCLE ARROW at bottom ── -->
+      <path d="M85,310 Q340,335 595,310" fill="none" stroke="#c8a84b" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrowGold)"/>
+      <text x="340" y="328" text-anchor="middle" font-size="11" fill="#c8a84b" font-weight="700">cycle repeats every 15–18 minutes</text>
+
+      <!-- arrow markers -->
+      <defs>
+        <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#2196F3"/>
+        </marker>
+        <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#c0392b"/>
+        </marker>
+        <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#4CAF50"/>
+        </marker>
+        <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#c8a84b"/>
+        </marker>
+      </defs>
+    </svg>
+    <div style="padding:10px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--border)">The bell sits over the standpipe. When water rises above the standpipe top, air is pushed out and the siphon fires — draining the barrel fast. When the barrel empties, air re-enters and the siphon breaks. The cycle then repeats.</div>
+  </div>
+
+  <div class="sec-head">Task 1 — Measure the Current Cycle Time</div>
+  <div class="sec-sub">Time Every Row Over 90 Minutes</div>
+  <div class="body-text">Time from when the syphon kicks in to when the bed is full and draining again — one complete cycle. Count and time every cycle over 90 minutes. Repeat for all 6 rows.</div>
+  <table class="guide-table">
+    <tr><th>Row</th><th>Cycles in 90 min</th><th>Avg Cycle Time</th><th>Water Level (mm below)</th><th>In Spec?</th></tr>
+    <tr><td>Row 1</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Row 2</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Row 3</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Row 4</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Row 5</td><td>~4</td><td class="warn">~20–23 min</td><td class="warn">~0mm (near surface)</td><td class="danger">NO</td></tr>
+    <tr><td>Row 6</td><td>~5</td><td class="target">~16–18 min</td><td class="target">~50mm</td><td class="target">YES ✓</td></tr>
+  </table>
+
+  <div class="sec-head">Task 2 — Adjust the Water Level</div>
+  <div class="sec-sub">Set the Standpipe Height to Control the Dry Zone</div>
+  <div class="body-text">Open the syphon chamber. Allow the bed to fill completely. Measure depth from gravel surface to water level in millimetres. If less than 50mm — shorten the standpipe. Target: 50–75mm dry zone matching Row 6. All rows must match.</div>
+  <div class="callout green">Consistency is critical. Every row must behave the same way. When all rows are identical, any problem in one row is immediately obvious.</div>
+
+  <div class="sec-head">Task 3 — Adjust the Fill Flow Rate</div>
+  <div class="sec-sub">Tune the Inflow to Achieve a Consistent Cycle Time</div>
+  <div class="body-text">After adjusting standpipe heights, re-time every row. Adjust inflow valve for any row outside 15–18 minutes. If a row still won't cycle correctly — inspect and clean the inlet pipe.</div>
+
+  <div class="flow-row">
+    <span class="flow-pill">Measure</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Record</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Adjust standpipe</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Adjust flow</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Clean if needed</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Confirm</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">All rows match</span>
+  </div>
+</div>
+
+<!-- GUIDE 10 — Water Chemistry -->
+<div id="g10" class="guide-section">
+  <div class="guide-number">Guide 10</div>
+  <div class="guide-title">Water Chemistry Testing</div>
+  <div class="guide-subtitle">What we measure, why it matters, and what to do when numbers go wrong</div>
+
+  <div class="callout dark"><div class="callout-label">The Core Idea</div>In a conventional farm, soil buffers problems for weeks. In aquaponics, water is everything — fish, bacteria, and plants all share the same liquid. A chemistry problem affects all three simultaneously. Testing is not paperwork. It is the earliest warning system we have.</div>
+
+  <div class="sec-head">The Parameters We Track</div>
+  <div class="sec-sub">What each number tells you</div>
+
+  <table class="guide-table">
+    <tr><th>Parameter</th><th>Target range</th><th>What it means</th></tr>
+    <tr><td><strong>pH</strong></td><td>6.5 – 7.0</td><td>How acidic or alkaline the water is. Affects whether plants can absorb nutrients and whether nitrifying bacteria thrive. The single most important number.</td></tr>
+    <tr><td><strong>Ammonia (NH₃)</strong></td><td>&lt; 0.5 ppm<br><em>(ideally &lt; 0.25)</em></td><td>Fish waste product. Toxic to fish at high levels. Bacteria convert it to nitrite — if ammonia is rising, something is wrong with the bacterial colony or you are overfeeding.</td></tr>
+    <tr><td><strong>Nitrite (NO₂)</strong></td><td>&lt; 0.5 ppm<br><em>(ideally &lt; 0.1)</em></td><td>Intermediate product — bacteria convert ammonia to nitrite, then nitrite to nitrate. Elevated nitrite = bacterial stress. Toxic to fish even at low levels.</td></tr>
+    <tr><td><strong>Nitrate (NO₃)</strong></td><td>20 – 100 ppm</td><td>Final product of the bacterial cycle. Plants absorb it as their main nitrogen source. Too low = plants starve. Too high = fish stress. Usually self-regulating in a mature system.</td></tr>
+    <tr><td><strong>Temperature</strong></td><td>26 – 28 °C ideal<br>25 – 30 °C acceptable</td><td>Drives everything: fish metabolism, bacterial efficiency, plant uptake rate, dissolved oxygen levels. Too cold = slow system. Too hot = oxygen crisis.</td></tr>
+    <tr><td><strong>Dissolved Oxygen (DO)</strong></td><td>&gt; 5 mg/L</td><td>Oxygen in the water. Fish need it to breathe. Nitrifying bacteria need it to function. Plants need it at the roots. DO drops when temperature rises or aeration fails.</td></tr>
+  </table>
+
+  <div class="sec-head">When We Test</div>
+
+  <div class="schedule-block dark-1">
+    <div class="schedule-time">Every morning — Big reading</div>
+    <div class="schedule-name">Full parameter check</div>
+    <div class="schedule-body">pH · Temperature · Ammonia · Nitrite · Nitrate · DO (if kit available). Record all values in Elias's Google Sheet. Morning is the baseline — water has had the night to equalise, no feeding has happened yet, aeration has been running.</div>
+  </div>
+  <div class="schedule-block dark-3">
+    <div class="schedule-time">Midday — Quick check</div>
+    <div class="schedule-name">Temperature + DO</div>
+    <div class="schedule-body">Afternoon heat is the main risk. If water temperature is climbing above 30°C, act immediately — fish will be in distress before you see it. Midday is also when oxygen is lowest because warm water holds less DO.</div>
+  </div>
+  <div class="schedule-block dark-2">
+    <div class="schedule-time">Friday morning — Weekly deep-dive</div>
+    <div class="schedule-name">Full panel + trend review</div>
+    <div class="schedule-body">All parameters. Compare to previous Friday. Look for direction of travel: is pH drifting? Is ammonia creeping? A single high reading is noise. A week-on-week trend is signal.</div>
+  </div>
+
+  <div class="sec-head">How to Read the Numbers — Trends Beat Snapshots</div>
+  <div class="body-text">A single high ammonia reading on one morning might be a test error, slightly over-fed fish, or an anomaly. That same number three mornings in a row is a system problem. Always ask: <em>is this new, or has it been moving this direction?</em></div>
+
+  <div class="callout green">
+    <div class="callout-label">Good trend — system is healthy</div>
+    Ammonia &lt; 0.25 · Nitrite &lt; 0.1 · Nitrate 30–80 · pH stable 6.6–6.8 · Temperature 26–28°C · DO &gt; 6 mg/L
+  </div>
+  <div class="callout red">
+    <div class="callout-label">Warning — investigate today</div>
+    Any single parameter outside target range, OR a stable parameter that has moved more than 0.5 units (pH) or 0.5 ppm (ammonia/nitrite) since last reading
+  </div>
+  <div class="callout dark">
+    <div class="callout-label">Emergency — act immediately + alert management</div>
+    Ammonia &gt; 2.0 ppm · Nitrite &gt; 1.0 ppm · pH below 6.0 or above 8.0 · Temperature above 32°C · Fish gasping at surface
+  </div>
+
+  <div class="sec-head">What to Do When Numbers Go Wrong</div>
+  <div class="sec-sub">pH — the most common problem</div>
+  <div class="body-text">pH drifts down naturally as nitrification produces acid. It also drifts up if aeration is aggressive (CO₂ outgassing) or if the source water is alkaline. Maun water tends alkaline — expect pH to need downward correction.</div>
+  <div class="body-text"><strong>pH too high (&gt; 7.2):</strong> Plants cannot absorb iron, manganese, and other micronutrients even when they are present in the water. Leaves go yellow (iron deficiency) while the nutrient readings look fine. Use pH Down per Annemarie's approved protocol. Never add more than one dose per 24 hours — let the system equilibrate.</div>
+  <div class="body-text"><strong>pH too low (&lt; 6.3):</strong> Nitrifying bacteria slow dramatically below 6.0. Ammonia and nitrite rise as a consequence. Add crushed limestone (calcium carbonate) to raise pH slowly. Do not use baking soda — it adds sodium, which stresses fish at scale.</div>
+
+  <div class="sec-sub">Ammonia spike</div>
+  <div class="body-text">Causes: overfeeding, dead fish decomposing in water, bacterial colony crash (after chemical exposure, power outage, or radical pH change), or sudden fish load increase. Immediate steps: stop or reduce feeding, increase aeration, do a 10–20% water change if above 2.0 ppm. Then find the cause. Go to Fix It → Fish → Water test result → Ammonia spike for step-by-step guidance.</div>
+
+  <div class="sec-sub">Nitrite spike</div>
+  <div class="body-text">Almost always follows an ammonia spike by 1–3 days. The bacteria that convert nitrite to nitrate are slower to establish than those that convert ammonia to nitrite. Add salt (NaCl) at 0.1–0.3% concentration — chloride ions compete with nitrite at the gill surface and protect fish while the bacteria catch up. Go to Fix It → Fish → Water test result → Nitrite spike for dose calculation.</div>
+
+  <div class="sec-sub">Temperature rising</div>
+  <div class="body-text">Shade cloth, fans, and reflective covers first — evaporation cools water surface. Add ice blocks to the sump as emergency measure if above 31°C. Alert management immediately — sustained high temperature kills fish and collapses the bacterial colony within hours. The system does not recover easily from a heat crash.</div>
+
+  <div class="callout gold">
+    <div class="callout-label">Always record what you did</div>
+    Every chemistry intervention — dose added, water changed, salt added — must go in the Farm Log with the exact amount and the reading that triggered it. Elias tracks parameter trends over time. An undocumented intervention makes the data unreadable.
+  </div>
+
+  <div class="sec-head">The Connection Between Parameters</div>
+  <div class="body-text">Everything links. Here is the chain: <strong>temperature rises → DO falls → fish stress → feeding drops → ammonia still rises from existing waste → bacteria slow in low DO → nitrite climbs → more fish stress.</strong> A temperature problem becomes an oxygen problem becomes an ammonia problem within 24 hours. This is why midday temperature checks matter — catching the chain at step one is easy. Catching it at step five is a crisis.</div>
+
+  <div class="body-text">Similarly: <strong>pH drops → bacterial efficiency falls → ammonia and nitrite rise → plant nutrient uptake fails → yellowing starts.</strong> pH is often the first domino.</div>
+
+  <div class="sec-head">Further Reading</div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+    <a href="docs/Protocol 1d SOP KSBA72.pdf" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;text-decoration:none;color:#1c1c1c">
+      <span style="font-size:20px;flex-shrink:0">📄</span>
+      <div><div style="font-size:13px;font-weight:600">KSBA72 Standard Operating Procedure</div><div style="font-size:11px;color:#888;margin-top:2px">Annemarie's full SOP including water management protocols</div></div>
+    </a>
+    <a href="docs/From newsroom to aquaponics farm in South Africa.pdf" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;text-decoration:none;color:#1c1c1c">
+      <span style="font-size:20px;flex-shrink:0">📄</span>
+      <div><div style="font-size:13px;font-weight:600">From Newsroom to Aquaponics Farm — The Fish Site</div><div style="font-size:11px;color:#888;margin-top:2px">Background on the KSBA system and Annemarie's approach</div></div>
+    </a>
+  </div>
+</div>
+
+<div id="g11" class="guide-section">
+  <div class="guide-number">Guide 11</div>
+  <div class="guide-title">Companion Planting</div>
+  <div class="guide-subtitle">Basil &amp; French Marigolds — our built-in pest defence</div>
+
+  <div class="body-text">Companion planting is not a decoration strategy — it is a working pest management tool with peer-reviewed science behind it. At Delta we interplant <strong>flat-leaf basil</strong> and <strong>French marigolds</strong> in alternating barrels alongside every tomato and pepper row. Both are doing a specific job.</div>
+
+  <img src="docs/companion-planting-marigolds-tomatoes.webp" alt="Marigolds and tomatoes companion planting guide" style="width:100%;border-radius:12px;margin:16px 0;display:block;box-shadow:0 2px 12px rgba(0,0,0,0.12)">
+
+  <div class="sec-sub">Why French Marigolds</div>
+  <div class="body-text">French marigolds (<em>Tagetes patula</em>) release airborne <strong>limonene</strong> — a volatile compound that repels whitefly and thrips without any spray. A peer-reviewed study (Conboy et al., PLOS ONE 2019) proved that marigold companion planting significantly slows whitefly population development in glasshouse tomatoes across a full growing season. The effect is passive and continuous — the plant does it automatically, all day, every day.</div>
+
+  <div class="callout green">
+    <div class="callout-label">What marigolds deter</div>
+    Thrips · Whitefly · Aphids · Root-knot nematodes (via root secretions) · Adult leaf miner flies
+  </div>
+
+  <div class="sec-sub">Why Flat-Leaf Basil</div>
+  <div class="body-text">Basil volatile oils repel thrips, whitefly, and aphids directly. More importantly, a 2024 study (Yoshida et al., Plant Cell Reports) proved that basil volatile compounds <strong>prime the tomato plant's own chemical defence response</strong> — neighbouring tomato plants exposed to basil volatiles become measurably harder for insects to damage, even before any pest arrives. Basil is also a commercial crop: Annemarie (KSBA) confirms 6+ harvests per plant, and it performs excellently in gravel barrel systems. It supplies Mentubi Lodge and Delta Gateway Camp.</div>
+
+  <div class="callout gold">
+    <div class="callout-label">Critical — variety matters</div>
+    Use <strong>flat-leaf varieties only</strong> — Italian Flat Leaf, Thai Basil, or Lemon Basil. <strong>Do not use Genovese basil.</strong> Genovese leaves curl and trap moisture in greenhouse conditions, leading to leaf damage. Check Starke Ayres Botswana for availability.
+  </div>
+
+  <div class="sec-sub">The Alternating Barrel Pattern</div>
+  <div class="body-text">Every crop barrel must have a companion on each side at all times. The pattern repeats along the full length of each row:</div>
+
+  <div style="background:#1C3A2A;border-radius:10px;padding:16px 20px;margin:12px 0;font-family:monospace;font-size:13px;color:#fff;letter-spacing:0.02em;line-height:2">
+    <span style="color:#c8a84b">🌿 BASIL</span> &nbsp;·&nbsp; <span style="color:#fff">🍅 TOMATO</span> &nbsp;·&nbsp; <span style="color:#f4a000">🌼 MARIGOLD</span> &nbsp;·&nbsp; <span style="color:#fff">🍅 TOMATO</span> &nbsp;·&nbsp; <span style="color:#c8a84b">🌿 BASIL</span> &nbsp;·&nbsp; <span style="color:#fff">🍅 TOMATO</span> &nbsp;·&nbsp; <span style="color:#f4a000">🌼 MARIGOLD</span>
+  </div>
+
+  <div class="body-text">Never cluster all basil on one side and marigolds on the other — alternating is more effective because the volatile scent barrier surrounds every crop plant from both sides simultaneously.</div>
+
+  <div class="sec-sub">When to Plant Companions</div>
+  <div class="body-text">Plant companions <strong>4–6 weeks after tomato or pepper transplant</strong> — once the main crop is tall enough to create under-canopy shade that basil needs. Planting too early means companions compete for light with young transplants.</div>
+
+  <div class="callout dark">
+    <div class="callout-label">Fish Safety</div>
+    Both basil and French marigolds are <strong>completely safe</strong> for the aquaponics system when grown as plants. No risk to tilapia. Pyrethrin (from marigolds) only becomes a risk if concentrated into a spray applied near water — growing the plant does not release pyrethrin into the water.
+  </div>
+
+  <div class="sec-sub">Leaf Miner Defence — Coriander, Dill &amp; Fennel</div>
+  <div class="body-text">Basil and marigolds protect against thrips, whitefly, and aphids — but they have limited effect against leaf miners. Leaf miners (Liriomyza and Tuta species) require a different companion strategy: plants that attract <strong>Diglyphus parasitoid wasps</strong>. These tiny wasps locate leaf miner larvae inside their mines and kill them before they can pupate.</div>
+
+  <div class="callout green">
+    <div class="callout-label">The three leaf miner companions</div>
+    <strong>Coriander</strong> · <strong>Dill</strong> · <strong>Fennel</strong><br><br>
+    All attract Diglyphus and related parasitoid species. All available from Starke Ayres Botswana for BWP 16.39 per packet. Plant in small floor pots at the end of each crop row — <em>not</em> in the crop barrels. One pot per 2–3 rows is enough; wasps forage across several metres.
+  </div>
+
+  <div class="body-text"><strong>Critical rule: let them flower.</strong> The flowers — not the leaves — are what attract the wasps. Do not harvest these plants for kitchen use. Let them bolt, flower, and seed freely. This keeps a resident beneficial insect population established in the greenhouse season to season.</div>
+
+  <div class="callout gold">
+    <div class="callout-label">Fennel caution</div>
+    Fennel is the most effective of the three for attracting beneficial insects. However, fennel roots produce allelopathic compounds that slow the growth of tomatoes if the roots are in direct contact. Always grow fennel in its own pot on the floor — never in a shared barrel with a crop plant.
+  </div>
+
+  <div class="body-text"><strong>Season:</strong> coriander and dill bolt quickly in Botswana's summer heat (October–March). They work best May–September. American Long coriander (STA-V8365) has better bolt-resistance in warm conditions. In the hot season, fennel is the most heat-tolerant of the three and should be the priority.</div>
+
+  <div class="sec-sub">Watering Companion Plants</div>
+  <div class="body-text">All companion herb pots — coriander, dill, fennel, and any others — must be watered from the <strong>aquaponics system</strong>, not from the borehole.</div>
+
+  <div class="callout dark">
+    <div class="callout-label">Why system water, not borehole</div>
+    System water carries dissolved fish waste (natural NPK fertiliser) and a thriving community of beneficial microbes built up in the biofilter over months. These microbes colonise the potting mix and actively protect plant roots against disease. Borehole water has none of this — it is chemically inert from a biological standpoint and may have a very different pH and mineral profile that stresses the plants. Once the RO (reverse osmosis) unit is installed, use RO-filtered water from the system for the same benefits with even cleaner chemistry.
+  </div>
+
+  <div class="sec-sub">The Full Companion Programme — At a Glance</div>
+  <div class="body-text">Two layers working simultaneously:</div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0">
+    <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:14px">
+      <div style="font-size:11px;font-weight:800;color:#14532d;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">In the barrels</div>
+      <div style="font-size:13px;color:#166534;line-height:1.6"><strong>Basil</strong> — thrips, whitefly, aphids<br><strong>French marigolds</strong> — whitefly, thrips, aphids</div>
+    </div>
+    <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:14px">
+      <div style="font-size:11px;font-weight:800;color:#1e3a5f;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Floor pots at row ends</div>
+      <div style="font-size:13px;color:#1e40af;line-height:1.6"><strong>Coriander</strong> — leaf miners<br><strong>Dill</strong> — leaf miners<br><strong>Fennel</strong> — leaf miners</div>
+    </div>
+  </div>
+
+  <div class="sec-sub">Sourcing</div>
+  <div class="body-text">All five companion plants available from <strong>Starke Ayres Botswana</strong> (confirmed in their January 2026 price list — in the document library):</div>
+  <div style="background:#f9f7f3;border-radius:8px;padding:12px 14px;margin:8px 0;font-size:12.5px;line-height:2">
+    Basil (STA-V8320-Pkt) — BWP 16.39 &nbsp;·&nbsp; Marigold Crackerjack (STA-F5510-Pkt) — BWP 16.39<br>
+    Coriander (STA-V8360-Pkt) — BWP 16.39 &nbsp;·&nbsp; Coriander American Long (STA-V8365-Pkt) — BWP 16.39<br>
+    Dill (STA-V8370-Pkt) — BWP 16.39 <em>(seasonal — call ahead)</em> &nbsp;·&nbsp; Fennel (STA-V8380-Pkt) — BWP 16.39
+  </div>
+
+  <div class="sec-sub">Research Behind This Strategy</div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+    <a href="docs/Companion Planting - Marigolds Protect Tomatoes from Whitefly (Conboy 2019).pdf" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;text-decoration:none;color:#1c1c1c">
+      <span style="font-size:20px;flex-shrink:0">📄</span>
+      <div><div style="font-size:13px;font-weight:600">Marigolds Protect Tomatoes from Whitefly — Conboy et al. (PLOS ONE, 2019)</div><div style="font-size:11px;color:#888;margin-top:2px">The limonene study — direct scientific basis for our marigold strategy</div></div>
+    </a>
+    <a href="docs/Companion Planting - Basil Primes Tomato Defences via Volatiles (Yoshida 2024).pdf" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;text-decoration:none;color:#1c1c1c">
+      <span style="font-size:20px;flex-shrink:0">📄</span>
+      <div><div style="font-size:13px;font-weight:600">Basil Primes Tomato Defences via Volatile Signalling — Yoshida et al. (2024)</div><div style="font-size:11px;color:#888;margin-top:2px">Proves basil volatiles chemically strengthen the tomato's own pest resistance</div></div>
+    </a>
+    <a href="docs/Basil in Aquaponics - Literature Review (Hussain 2025).pdf" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;text-decoration:none;color:#1c1c1c">
+      <span style="font-size:20px;flex-shrink:0">📄</span>
+      <div><div style="font-size:13px;font-weight:600">Basil in Aquaponic Systems — Literature Review (Hussain, 2025)</div><div style="font-size:11px;color:#888;margin-top:2px">100-study review confirming basil performs well in tilapia aquaponics systems</div></div>
+    </a>
+  </div>
+</div>
+
+<!-- GUIDE 12 — Plant Support -->
+<div id="g12" class="guide-section">
+  <div class="guide-number">Guide 12</div>
+  <div class="guide-title">Plant Support — Strings, Clips and Ties</div>
+  <div class="guide-subtitle">Any Crop That Grows On A String</div>
+
+  <div class="callout red"><div class="callout-label">Why This Guide Exists</div><strong>A pepper in Row 1 went over onto the floor with a full load of fruit, and snapped its main stem low down.</strong><br>The string was still tied at the top. The clips had slid down it. Nothing was wrong with the plant — the support failed, and the plant went with it. Everything below is written so that does not happen again.</div>
+
+  <div class="sec-head">The Idea</div>
+  <div class="sec-sub">The Plant Hangs From The String</div>
+  <div class="body-text">Hold a rope and hang from it, and you stay upright. Stand underneath a loose rope tied in a tree above you, and it will not stop you falling over — it does nothing until you have already fallen far enough to pull it tight. By then it is too late.</div>
+  <div class="body-text"><strong>The plant is the same.</strong> It should be hanging on the string, with the string bar-tight from the top wire down to the container. A string with slack in it is not support. It is decoration.</div>
+
+  <div class="callout gold"><div class="callout-label">The Test</div>Pluck the string like a guitar string. It should be tight enough to make a note. If it moves sideways or sags, it is not holding anything.</div>
+
+  <div class="sec-head">One Tie Is Not Support</div>
+  <div class="sec-sub">Why Stems Break Low Down</div>
+  <div class="body-text">A tight string stops the plant falling. It does not stop the stem breaking. Those are two different jobs.</div>
+  <div class="body-text">Think of holding a broom by the very top of the handle and tilting it. All the strain is at the bottom. The higher the only holding point, the harder the bottom works. <strong>That is why a stem breaks down near the gravel and not up where the fruit is.</strong></div>
+  <div class="body-text">The answer is more holding points, not a tighter string:</div>
+
+  <table class="guide-table">
+    <tr><th>When</th><th>What</th><th>Why</th></tr>
+    <tr><td>At transplant</td><td class="target">String in, anchored top and bottom</td><td>Before the plant needs it</td></tr>
+    <tr><td>At 25–35cm tall</td><td class="target">First tie</td><td>Sets the plant on the string early</td></tr>
+    <tr><td>Every 20–25cm of growth</td><td class="target">Another tie</td><td>Shortens the unsupported span</td></tr>
+    <tr><td>At every fork</td><td class="target">A tie just below it</td><td>Forks are where peppers split</td></tr>
+  </table>
+
+  <div class="body-text">A pepper forks again and again, and carries a fruit in each fork. The weight is spread all the way up the plant — so the holding points have to be spread all the way up too.</div>
+
+  <div class="callout red"><div class="callout-label">Picking Breaks More Branches Than Wind Does</div><strong>Every pepper hangs in a fork. Pull the fruit and that pull goes straight into the fork &mdash; the weakest joint on the plant.</strong><br>Cut the stalk with snips or a sharp knife, and hold the branch with your other hand while you cut. Never pull, never twist, never twist-and-pull. Same for chillies and brinjal.<br><br>If branches are breaking, look at <em>when</em>. <strong>Breaks that show up the day after a picking round, at the height people reach, are being made by hands &mdash; not by the weather and not by the string.</strong></div>
+
+  <div class="sec-head">Setting It Up</div>
+  <div class="sec-sub">Do It On Transplant Day</div>
+  <div class="check-list">
+    <div class="check-item"><div class="check-when">FIRST</div><div><strong>Anchor the bottom</strong><br>Tie the string down to the container or a bottom wire, properly tight. This is the step people skip, and it is the one that matters most. An unanchored string swings sideways, and a plant leaning on a swinging string is holding itself up.</div></div>
+    <div class="check-item"><div class="check-when">THEN</div><div><strong>Tension it</strong><br>Pull the slack out between the top wire and the anchor. Bar-tight.</div></div>
+    <div class="check-item"><div class="check-when">THEN</div><div><strong>First tie at 25–35cm</strong><br>Loosely, below the lowest branch.</div></div>
+    <div class="check-item"><div class="check-when">AS IT GROWS</div><div><strong>Add a tie every 20–25cm</strong><br>Roughly a hand span. Always one just under a fork.</div></div>
+  </div>
+
+  <div class="callout red"><div class="callout-label">Do Not Leave It Until Later</div>Putting support into an established plant causes the damage it was meant to prevent. A grown pepper is stiff — lift it to fit a stake and the forks crack; drive a stake through the middle of a barrel and you tear the roots. <strong>If you must do it late: place the support around the plant, stake at the rim outside the roots, and tie the branches where they already are.</strong> Do not straighten it. Do not tidy it. Getting it neat is what breaks it.</div>
+
+  <div class="sec-head">Clips And Ties</div>
+  <div class="sec-sub">What Actually Stops It Sliding</div>
+  <div class="body-text">A clip holds because its hinge pinches the string. If the hinge is weak, or the string is smooth and slippery, the clip slides down and takes the plant with it.</div>
+
+  <div class="check-list">
+    <div class="check-item"><div class="check-when">PLACEMENT</div><div><strong>Clip immediately below a node or a branch</strong><br>Then it physically cannot slide past, whatever the string is like. This is the proper fix, and it costs nothing. <strong>Never clip directly under a fruit</strong> — that is how you snap the branch off.</div></div>
+    <div class="check-item"><div class="check-when">IF IT STILL SLIDES</div><div><strong>The string is too slippery for that clip</strong><br>Do something about it — knots tied in the string every 20cm or so to stop the clip passing, a soft tie instead, or a stronger clip. Any of them work. Use your judgement on what you have.</div></div>
+    <div class="check-item"><div class="check-when">ALWAYS</div><div><strong>Loose, never tight</strong><br>Anything that goes around the stem must have room for that stem to thicken. A tie that fits today will strangle the plant in a month. Loop it under a branch rather than around the stem where you can — then tightening the loop lifts the plant slightly instead of squeezing it.</div></div>
+  </div>
+
+  <div class="sec-head">If A Plant Has Already Gone Over</div>
+  <div class="sec-sub">Fix The Support First, Then Splint</div>
+  <div class="body-text">A plant that has fallen, folded or snapped can often be saved. The order matters — splinting a plant that is still badly supported just moves the break somewhere else.</div>
+
+  <div class="check-list">
+    <div class="check-item"><div class="check-when">STEP 1</div><div><strong>Put the support right</strong><br>Everything above — anchored at the bottom, string bar-tight, a tie every 20&ndash;25cm, one under every fork. Do this before you touch the damage.</div></div>
+    <div class="check-item"><div class="check-when">STEP 2</div><div><strong>Take the fruit off the damaged part</strong><br>Pick anything usable. The splint should not be carrying a load while the stem knits.</div></div>
+    <div class="check-item"><div class="check-when">STEP 3</div><div><strong>Splint the compromised spot</strong><br>Something stiff that will not flex &mdash; bamboo, cane, a length of pipe. It must run <strong>at least 100mm past the break or fold on both sides</strong>. A short splint bends with the stem and does nothing.</div></div>
+    <div class="check-item"><div class="check-when">STEP 4</div><div><strong>Bind it firm but not tight</strong><br>Same rule as every tie on the plant. It has to hold the splint still, and still leave room for the stem to thicken. Do not wrap it airtight &mdash; a wet, sealed wound in a warm greenhouse rots.</div></div>
+    <div class="check-item"><div class="check-when">STEP 5</div><div><strong>Put nothing on the wound</strong><br>No paste, no sealant, no ash, no copper. Plants seal their own wounds; anything painted on traps moisture and makes it worse. Cut with a clean blade, work in the dry part of the day, and carry what you remove out of the greenhouse.</div></div>
+  </div>
+
+  <div class="callout gold"><div class="callout-label">Folds Knit. Clean Snaps Usually Do Not.</div>If the stem is bent, kinked, or still joined by a strip of bark &mdash; splint it. Those are the ones that recover.<br>If it has come apart completely and the broken faces are shredded, a splint is holding two dead ends together. <strong>Cut it back cleanly instead and let the plant re-shoot.</strong></div>
+
+  <div class="callout blue"><div class="callout-label">If It Broke Low, With Nothing Left Above</div>Cut back to a clean cut just above a node &mdash; never leave a ragged stump, which is where rot gets in. Peppers re-shoot readily from buds on the remaining stem, and they do it on a root system that is already established, so it is quicker than starting a new plant. Only pull it if the break is at the gravel line with no nodes left below.</div>
+
+  <div class="sec-head">The Gravel At The Base</div>
+  <div class="sec-sub">Dry At The Top, Wet Underneath</div>
+  <div class="body-text">The top 2–5cm of gravel is meant to stay <strong>dry</strong>, sitting above the water line. That dry layer is not wasted space — it is what keeps the stem base from rotting, and it keeps light off the water so algae does not grow.</div>
+
+  <table class="guide-table">
+    <tr><th>Do</th><th>Do Not</th></tr>
+    <tr><td class="target">Keep 2–5cm of dry gravel above the flood line</td><td>Dig a hole at the stem until you see water</td></tr>
+    <tr><td class="target">Keep it level at the collar</td><td>Heap gravel up against the stem</td></tr>
+  </table>
+
+  <div class="callout blue"><div class="callout-label">If The Surface Is Wet Anyway</div>If the top of the gravel is damp and the water level is correct, the water is coming from somewhere else. <strong>Look for a dripper or inlet wetting the surface near the stem</strong> and move it. A permanently wet stem base rots, and a rotted stem cannot hold a fruiting plant up no matter how good the string is.</div>
+
+  <div class="sec-head">Water Level</div>
+  <div class="sec-sub">How To Check It And How To Change It</div>
+  <div class="body-text">The height of the standpipe sets how high the water floods. Nothing else does. Speeding the cycle up does not make the top of the gravel drier — it just floods it more often.</div>
+
+  <div class="check-list">
+    <div class="check-item"><div class="check-when">CHECK</div><div><strong>Find the real flood height</strong><br>Push the gravel aside and watch one full cycle, or read the level indicator. You are looking for where the water tops out — not where it sits between cycles.</div></div>
+    <div class="check-item"><div class="check-when">CHANGE</div><div><strong>Shorten the standpipe to lower the flood</strong><br>3–6cm at a time, no more. Only do this if the water genuinely is coming up too high.</div></div>
+    <div class="check-item"><div class="check-when">AFTER EVERY CHANGE</div><div><strong>Watch a full cycle on that barrel</strong><br>Changing the standpipe changes how the siphon primes. A barrel that cycled fine before can trickle, or stop triggering altogether. Do not walk away until you have seen it fill, trigger, drain and refill.</div></div>
+  </div>
+
+  <div class="callout gold"><div class="callout-label">Before You Cut Anything</div>Heavy fruiting crops want about 30cm of media depth to root in. Take 6cm off the top of the water in a shallow barrel and you may solve a wet stem and create a root problem. Check the depth you are working with first.</div>
+
+  <div class="callout blue"><div class="callout-label">A Drain That Is Getting Slower</div>If a barrel used to drain in 15 minutes and now takes 25, that is not a timing problem to live with — the media is clogging with fish solids, and a clogged bed holds water at the surface and starves the roots of air. Clear it, and look at what is reaching the barrels upstream.</div>
+
+  <div class="sec-head">Check It Every Week</div>
+  <div class="sec-sub">Five Seconds Per Plant</div>
+  <table class="guide-table">
+    <tr><th>Look At</th><th>Good</th><th>If Not</th></tr>
+    <tr><td>The string</td><td class="target">Tight, no sideways movement</td><td>Re-tension it, check the bottom anchor</td></tr>
+    <tr><td>The clips</td><td class="target">Sitting under a node, not sliding</td><td>Move them under a node; knots if they still slide</td></tr>
+    <tr><td>The ties</td><td class="target">Loose, stem can still thicken</td><td>Cut and replace — do not leave a tight one</td></tr>
+    <tr><td>Spacing</td><td class="target">One every 20–25cm, one under each fork</td><td>Add the missing ones now</td></tr>
+    <tr><td>The plant</td><td class="target">Upright, hanging on the string</td><td>Leaning means it is carrying itself</td></tr>
+    <tr><td>The gravel</td><td class="target">Dry and level at the collar</td><td>Level it; find what is wetting it</td></tr>
+  </table>
+
+  <div class="callout dark"><div class="callout-label">Why Greenhouse Plants Need This More Than Outdoor Ones</div><strong>Outside, wind shakes a plant all day, and the plant answers by growing a thicker, tougher stem.</strong> In here there is no wind. Our plants grow taller and softer than the same seed would in a field — and they lean on the string instead of building their own strength.<br><br>That is fine, right up until the string fails. Then there is nothing in reserve. <strong>The support is doing the job the wind would have done, which is exactly why it cannot be allowed to fail.</strong> Seed packets that say "no stakes necessary" are describing a field crop. They do not describe ours.</div>
+
+  <div class="flow-row">
+    <span class="flow-pill">Anchor bottom</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Pull tight</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Tie at 25–35cm</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Tie every 20–25cm</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Tie under every fork</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Loose, never tight</span><span class="flow-arrow">→</span>
+    <span class="flow-pill">Check weekly</span>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// When embedded in team.html iframe, hide the portal nav — team.html provides navigation
+if(window.self !== window.top){
+  document.addEventListener('DOMContentLoaded', function(){
+    var nav = document.getElementById('topnav');
+    var drawer = document.getElementById('drawer');
+    var overlay = document.getElementById('drawer-overlay');
+    if(nav) nav.style.display = 'none';
+    if(drawer) drawer.style.display = 'none';
+    if(overlay) overlay.style.display = 'none';
+  });
+}
+
+const sectionTitles = {
+  intro:'Introduction', toc:'Contents',
+  g1:'Guide 1 — Proactive Farming', g2:'Guide 2 — Daily Checks', g3:'Guide 3 — Temperature',
+  g4:'Guide 4 — Troubleshooting', g5:'Guide 5 — Monday Report', g6:'Guide 6 — Report Template',
+  g7:'Guide 7 — Tomatoes', g8:'Guide 8 — DWC Lettuce', g9:'Guide 9 — Autosyphon',
+  g10:'Guide 10 — Water Chemistry',
+  g11:'Guide 11 — Companion Planting',
+  g12:'Guide 12 — Plant Support'
+};
+
+function toggleDrawer(){
+  document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('drawer-overlay').classList.toggle('open');
+}
+
+function jumpTo(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const offset = document.getElementById('topnav').offsetHeight + 8;
+  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({top, behavior:'smooth'});
+  document.getElementById('current-section').textContent = sectionTitles[id] || id;
+  document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+  const btn = document.querySelector(`.nav-link[data-target="${id}"]`);
+  if(btn) btn.classList.add('active');
+}
+
+document.querySelectorAll('.nav-link').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.target;
+    jumpTo(target);
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('drawer-overlay').classList.remove('open');
+  });
+});
+
+
+/* Update active nav link as user scrolls */
+const sections = ['intro','toc','g1','g2','g3','g4','g5','g6','g7','g8','g9','g10','g11','g12'];
+window.addEventListener('scroll', () => {
+  const offset = document.getElementById('topnav').offsetHeight + 20;
+  let current = 'intro';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if(el && el.getBoundingClientRect().top <= offset) current = id;
+  });
+  document.getElementById('current-section').textContent = sectionTitles[current] || current;
+  document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+  const btn = document.querySelector(`.nav-link[data-target="${current}"]`);
+  if(btn) btn.classList.add('active');
+}, {passive:true});
+</script>
+</body>
+</html>

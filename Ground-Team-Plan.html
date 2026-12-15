@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delta Aquaponics — Ground Team Plan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f0e8;color:#1c1c1c;min-height:100vh;padding-bottom:60px}
+
+/* ── TOPNAV ── */
+:root{--sidebar:#1C3A2A;--gold:#c8a84b}
+#topnav{background:var(--sidebar);display:flex;align-items:center;padding:0 12px;height:52px;position:sticky;top:0;z-index:100;gap:8px}
+#hamburger{background:none;border:none;cursor:pointer;padding:6px;display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+#hamburger span{display:block;width:22px;height:2px;background:rgba(255,255,255,.85);border-radius:2px}
+.portal-btn{display:inline-flex;align-items:center;gap:5px;background:rgba(200,168,75,.15);border:1.5px solid var(--gold);color:var(--gold);font-size:11px;font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:20px;flex-shrink:0;white-space:nowrap}
+#back-btn{background:none;border:none;color:rgba(255,255,255,.6);font-size:13px;font-weight:700;cursor:pointer;padding:6px 4px;flex-shrink:0;display:none;letter-spacing:.02em}
+#back-btn.visible{display:block}
+.brand{flex:1;min-width:0;padding:0 4px}
+.brand-title{font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.4)}
+#current-section{font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap;flex-shrink:0}
+
+/* ── DRAWER ── */
+#drawer{position:fixed;top:0;left:0;width:260px;height:100vh;background:var(--sidebar);z-index:300;transform:translateX(-100%);transition:transform .25s ease;overflow-y:auto;display:flex;flex-direction:column}
+#drawer.open{transform:translateX(0)}
+#drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:299}
+#drawer-overlay.open{display:block}
+.drawer-header{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.drawer-header h2{color:#fff;font-size:15px;font-weight:700}
+.drawer-header p{color:rgba(255,255,255,.5);font-size:11px;margin-top:3px}
+.nav-link{display:flex;align-items:center;gap:10px;padding:11px 16px;color:rgba(255,255,255,.7);font-size:13px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;transition:background .15s}
+.nav-link:active{background:rgba(255,255,255,.06)}
+.nav-link.active{background:rgba(76,175,80,.2);color:#fff;border-left:3px solid #4CAF50}
+.nav-link .icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+
+/* ── SUB-HEADER ── */
+.hdr{background:#1a3d1b;padding:20px 20px 18px;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:rgba(200,168,75,.07)}
+.hlbl{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#c8a84b;margin-bottom:6px}
+.hdr h1{font-size:24px;color:#fff;font-weight:800;line-height:1.2;margin-bottom:4px}
+.hsub{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:10px}
+.hbadge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:4px 10px;font-size:10px;color:rgba(255,255,255,.6)}
+.hbadge strong{color:#c8a84b;font-weight:700}
+
+/* ── SECTIONS ── */
+.sec{display:none;padding:20px 16px;animation:fi .25s ease}
+.sec.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.card-green{border-left:4px solid #2E7D32}
+.card-gold{border-left:4px solid #c8a84b}
+.card-dark{background:#1a3d1b;color:#fff}
+.card-dark p,.card-dark li{color:rgba(255,255,255,.88)}
+
+/* ── TYPOGRAPHY ── */
+.card h3{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.card-green h3{color:#2E7D32}
+.card-gold h3{color:#c8a84b}
+.card-dark h3{color:#c8a84b}
+p{font-size:14px;line-height:1.7;color:#333;margin-bottom:10px}
+p:last-child{margin-bottom:0}
+strong{color:#1a3d1b}
+em{color:#555}
+
+/* ── PHASE CARDS ── */
+.phase{background:#fff;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow:hidden}
+.phase-head{padding:14px 16px 10px;border-bottom:1px solid #f0f0f0}
+.phase-num{font-size:10px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;margin-bottom:3px}
+.phase-title{font-size:17px;font-weight:800;color:#1a3d1b;margin-bottom:2px}
+.phase-dates{font-size:11px;color:#aaa;font-weight:500}
+.phase-body{padding:14px 16px}
+.phase-body p{font-size:13.5px}
+.phase-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:10px;margin-bottom:8px}
+.tag-now{background:#dcfce7;color:#166534}
+.tag-next{background:#fef3c7;color:#92400e}
+.tag-future{background:#f1f5f9;color:#64748b}
+.tag-parallel{background:#ede9fe;color:#5b21b6}
+
+/* ── TARGETS TABLE ── */
+.targets{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px}
+.targets th{background:#1a3d1b;color:#fff;padding:8px 10px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.05em}
+.targets td{padding:9px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.5}
+.targets tr:last-child td{border-bottom:none}
+.targets tr:nth-child(even) td{background:#fafafa}
+.t-val{font-weight:700;color:#1a3d1b;white-space:nowrap}
+.t-warn{color:#B71C1C;font-weight:700}
+.t-act{font-size:12px;color:#666}
+.targets-head{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#1a3d1b;margin:18px 0 6px;padding-bottom:5px;border-bottom:2px solid #c8a84b}
+
+/* ── DOC CARDS ── */
+.doc-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:flex-start;gap:14px;text-decoration:none;border-left:4px solid #2c5f2e;transition:box-shadow .15s,transform .1s}
+.doc-card:active{transform:scale(.985)}
+.doc-card.gold{border-left-color:#c8a84b}
+.doc-card.teal{border-left-color:#0e7490}
+.doc-icon{font-size:28px;flex-shrink:0;margin-top:2px}
+.doc-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#2c5f2e;margin-bottom:3px}
+.doc-card.gold .doc-label{color:#c8a84b}
+.doc-card.teal .doc-label{color:#0e7490}
+.doc-title{font-size:15px;font-weight:700;color:#1c1c1c;margin-bottom:3px}
+.doc-desc{font-size:12px;color:#888;line-height:1.5}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#16a34a;animation:pulse 1.8s infinite;display:inline-block;margin-right:3px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── BIGGER PICTURE ── */
+.milestone{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+.milestone:last-child{border-bottom:none}
+.ms-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.ms-text h4{font-size:14px;font-weight:700;color:#1a3d1b;margin-bottom:3px}
+.ms-text p{font-size:13px;margin-bottom:0}
+
+/* ── QUOTE ── */
+.quote{background:#1a3d1b;border-radius:12px;padding:22px 20px;text-align:center;margin-top:6px}
+.quote p{font-size:14px;font-style:italic;color:rgba(255,255,255,.9);line-height:1.8;margin-bottom:10px}
+.quote cite{font-size:12px;color:#c8a84b;font-style:normal;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- TOPNAV -->
+<div id="topnav">
+  <button id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+  <button id="back-btn" onclick="goBack()">← Back</button>
+  <div class="brand">
+    <div class="brand-title">Ground Team Plan</div>
+    <div class="brand-sub">Delta Aquaponics · Shorobe</div>
+  </div>
+  <span id="current-section">Who We Are</span>
+</div>
+
+<!-- DRAWER OVERLAY -->
+<div id="drawer-overlay" onclick="closeDrawer()"></div>
+
+<!-- DRAWER -->
+<div id="drawer">
+  <div class="drawer-header">
+    <h2>Ground Team Plan</h2>
+    <p>June 2026 – March 2027</p>
+  </div>
+  <button class="nav-link active" data-section="who"><span class="icon">🤝</span>Who We Are</button>
+  <button class="nav-link" data-section="docs"><span class="icon">📄</span>Your Documents</button>
+  <button class="nav-link" data-section="phases"><span class="icon">📋</span>The Six Phases</button>
+  <button class="nav-link" data-section="targets"><span class="icon">🎯</span>Your Targets</button>
+  <button class="nav-link" data-section="bigger"><span class="icon">🌍</span>Bigger Picture</button>
+</div>
+
+<!-- SUB-HEADER -->
+<div class="hdr">
+  <div class="hlbl">Delta Aquaponics · Shorobe, Botswana</div>
+  <h1>Ground Team Plan</h1>
+  <div class="hsub">June 2026 – March 2027 · A living document</div>
+  <div class="hbadge"><span class="live-dot"></span> <strong>Live</strong> &nbsp;— updated as the plan evolves</div>
+</div>
+
+<!-- ══ WHO WE ARE ══ -->
+<div id="who" class="sec on">
+
+  <div class="card card-dark">
+    <h3>Who We Are &amp; Why This Matters</h3>
+    <p>Delta Aquaponics belongs to all of us. It was conceived together — by Bruce and Oaklea, by Timex, by Mobe and the team in Shorobe — because we all saw the same thing: a chance to grow fresh food, create real work, and build something lasting for the Okavango community. Not imported. Not dependent on outside supply. Grown here, by people here, for people here.</p>
+    <p>The system is called aquaponics. Fish and plants grow together in one closed loop — the fish feed the plants, the plants clean the water, the water goes back to the fish. It wastes almost nothing and produces food year-round. In a region where fresh vegetables and protein are hard to source reliably, that matters enormously.</p>
+    <p>We are at the beginning. The farm is running, the fish are growing, and the first harvests are close. But getting from here to a farm that reliably feeds lodges, employs people from the community, and trains the next generation of growers — that takes all of us doing our part well.</p>
+    <p>This guide is yours. It explains how the system works, what it needs from you every day, and what to do when things go wrong. Know it well enough to explain it to someone who has never seen an aquaponics farm. That is the standard we are building toward.</p>
+  </div>
+
+  <div class="card card-gold">
+    <h3>Our Commitment to You</h3>
+    <p>We are managing this farm from far away. That means we depend on your eyes, your judgment, and your honesty every single day.</p>
+    <p>When something goes wrong — and things will go wrong — we do not need you to hide it. We need you to tell us immediately so we can solve it together. No problem is too small to report. A dead fish, a slow syphon, a strange smell in the water — these are exactly the things we need to know about.</p>
+    <p>We read every Monday report. It is not paperwork — it is our window into the farm. Take it seriously.</p>
+    <p>In return: we will keep this plan updated as things change. We will tell you when priorities shift. We will answer your questions. We will be here.</p>
+  </div>
+
+  <div class="card card-green">
+    <h3>The Team</h3>
+    <p><strong>Bruce &amp; Oaklea Elfstrom</strong> — Management, Delta Eco Concerns</p>
+    <p><strong>Timex Moakosi</strong> — Business Partner, Sankuyo</p>
+    <p><strong>Mobe</strong> — Farm Manager, Shorobe</p>
+    <p><strong>Colin &amp; Annemarie Bremner (KSBA)</strong> — System supplier and technical support · +27 082 320 3642</p>
+  </div>
+
+</div>
+
+<!-- ══ YOUR DOCUMENTS ══ -->
+<div id="docs" class="sec">
+
+  <div class="card">
+    <h3 style="color:#1a3d1b">Three Documents. One Website.</h3>
+    <p>Three documents run this farm. Each one has a different job. Together they give you everything you need.</p>
+  </div>
+
+  <a href="Growing%20Together%20Dashboard.html" class="doc-card">
+    <div class="doc-icon">🌱</div>
+    <div>
+      <div class="doc-label">Operations Manual</div>
+      <div class="doc-title">Growing Together</div>
+      <div class="doc-desc">How the system works. How to prune tomatoes. How to run the DWC conveyor belt. What the autosyphon is doing. Why water chemistry matters. How to write your Monday report. <strong>If you want to understand how to do something on this farm — the answer is here.</strong></div>
+    </div>
+  </a>
+
+  <a href="Delta-Aquaponics-Binder.html" class="doc-card gold">
+    <div class="doc-icon">📄</div>
+    <div>
+      <div class="doc-label">Full Detail · Print Ready</div>
+      <div class="doc-title">Master 6 Month Plan</div>
+      <div class="doc-desc">Every task, every deadline, every decision point. The Monday report template, the daily rounds checklist, the complete water chemistry protocol. The source of truth for the full picture. Open and print from any browser.</div>
+    </div>
+  </a>
+
+  <a href="Ground-Team-Plan.html" class="doc-card teal">
+    <div class="doc-icon">🗺️</div>
+    <div>
+      <div class="doc-label">You Are Here</div>
+      <div class="doc-title">Ground Team Plan</div>
+      <div class="doc-desc">This document. Where we are going, what each phase of the journey asks of you, and what success looks like from where you stand. <strong>This plan will change</strong> — phases shift, decisions get made, priorities move. When something changes, we update this page and tell you.</div>
+    </div>
+  </a>
+
+  <div class="card" style="margin-top:6px">
+    <h3 style="color:#0e7490">Your Website — delta-aquaponics.vercel.app</h3>
+    <p>All three documents live together in one place on your website — built for you to use every day, like a living to-do list for the farm.</p>
+    <p>It shows the current plan and where you are in it. It has Growing Together for you to read and refer to. It has a farm status section that shows daily, weekly, and monthly trends in the water, the plants, and the fish. It will flag when something is overdue or has been missed. You do not need to guess where things stand — the website tells you.</p>
+    <p style="margin-top:8px"><em>When in doubt: Growing Together for <strong>how</strong>. This plan for <strong>why and when</strong>. The website for <strong>right now</strong>.</em></p>
+  </div>
+
+</div>
+
+<!-- ══ SIX PHASES ══ -->
+<div id="phases" class="sec">
+
+  <div class="card">
+    <h3 style="color:#1a3d1b">Six Phases · June 2026 – Early 2027</h3>
+    <p>The farm moves through six phases. Each phase builds on the last. You cannot skip one. Here is what each one means for you on the ground.</p>
+  </div>
+
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num" style="color:#1a3d1b">Phase 1A</div>
+      <div class="phase-title">Guide Absorption</div>
+      <div class="phase-dates">June 10–17 · Days 1–7</div>
+    </div>
+    <div class="phase-body">
+      <span class="phase-tag tag-now">Now</span>
+      <p>Before anything else, the team absorbs Growing Together. This is not optional and it is not a formality. Every task that follows depends on understanding <em>why</em> you are doing it — not just what to do. Read the guide. Ask questions. By the end of this week you should be able to explain the water cycle, the autosyphon, the DWC beds, and the feeding protocol to someone who has never seen the farm before. That is the standard.</p>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num" style="color:#B71C1C">Phase 1B</div>
+      <div class="phase-title">Fix the Foundation</div>
+      <div class="phase-dates">June 10–24 · Weeks 1–2</div>
+    </div>
+    <div class="phase-body">
+      <span class="phase-tag tag-now">Now</span>
+      <p>Running alongside Phase 1A, this is about getting the farm to the baseline it needs to be. The autosyphons must be timed and corrected. The pH must come into range. The fish must be counted and weighed. The thrips on Row 6 must be treated. The temperature log must be started and kept running every single day from this point forward. None of these are complicated tasks — but all of them must be done properly and reported honestly.</p>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num" style="color:#E65100">Phase 2</div>
+      <div class="phase-title">System Stabilising</div>
+      <div class="phase-dates">June 24–July 22 · Weeks 3–6</div>
+    </div>
+    <div class="phase-body">
+      <span class="phase-tag tag-next">Next</span>
+      <p>With the foundation fixed, the farm finds its rhythm. The DWC beds fill up with seedlings and move into full rotation — germinating, growing, harvesting, replanting, continuously. The gravel rows get their tomato seedlings once the autosyphons are confirmed in spec. Water chemistry testing begins every Friday. The Row 6 decision gets made — keep the current plants or replant from fresh seed. By the end of Phase 2 the farm should be running consistently and predictably, week after week.</p>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num" style="color:#2E7D32">Phase 3</div>
+      <div class="phase-title">Pilot Study</div>
+      <div class="phase-dates">July 22–August 12 · Weeks 7–10</div>
+    </div>
+    <div class="phase-body">
+      <span class="phase-tag tag-next">Coming up</span>
+      <p>The first harvests go out into the community. Timex leads the distribution through Sankuyo. Your job is to harvest correctly — at the right time, with care, photographed and weighed — and to replant immediately so the conveyor belt never stops. The feedback that comes back from the community shapes how we present our produce to lodges. This is the dress rehearsal for commercial production. It counts.</p>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num" style="color:#7B1FA2">Phase 4</div>
+      <div class="phase-title">Business Development</div>
+      <div class="phase-dates">July–August · Running in parallel</div>
+    </div>
+    <div class="phase-body">
+      <span class="phase-tag tag-parallel">Parallel</span>
+      <p>Management and Timex lead this phase. Your role is to keep the farm producing well — quality and consistency are the product we are selling. Every clean harvest, every accurate Monday report, every week the farm runs without problems is evidence that this operation is ready for commercial clients.</p>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num" style="color:#16a085">Phase 5</div>
+      <div class="phase-title">Commercial Readiness</div>
+      <div class="phase-dates">August 26 onwards</div>
+    </div>
+    <div class="phase-body">
+      <span class="phase-tag tag-future">Ahead</span>
+      <p>The first lodge deliveries begin. Reliable supply, correct packaging, consistent quality, on time. This is what everything before it has been building toward. The farm's reputation is built delivery by delivery. Your standards on harvest day are the farm's standards in the market.</p>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num" style="color:#2c3e50">Phase 6</div>
+      <div class="phase-title">Training Programme</div>
+      <div class="phase-dates">September 2026 onwards</div>
+    </div>
+    <div class="phase-body">
+      <span class="phase-tag tag-future">Ahead</span>
+      <p>Once the farm is commercially stable, we open it up. The knowledge you have built — the daily practice, the troubleshooting, the understanding of the whole system — becomes the foundation of a training programme for the broader community. You will be part of teaching it. That is something worth building toward.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ TARGETS ══ -->
+<div id="targets" class="sec">
+
+  <div class="card">
+    <h3 style="color:#1a3d1b">The Numbers That Matter</h3>
+    <p>These are the targets that tell you whether the farm is healthy. Check them. Know them. If any are outside range — do not wait for Monday. Contact management the same day.</p>
+  </div>
+
+  <div class="card" style="padding:14px">
+    <div class="targets-head">Water</div>
+    <table class="targets">
+      <tr><th>Parameter</th><th>Target</th><th>What to do</th></tr>
+      <tr>
+        <td><strong>pH</strong></td>
+        <td class="t-val">6.8 – 7.2</td>
+        <td class="t-act">Out of range → treat and report same day. Max 0.2 points correction per day.</td>
+      </tr>
+      <tr>
+        <td><strong>Water temp</strong></td>
+        <td class="t-val">20 – 30°C</td>
+        <td class="t-act t-warn">Below 17°C → call management immediately. Do not wait.</td>
+      </tr>
+      <tr>
+        <td><strong>Ammonia</strong></td>
+        <td class="t-val">0 – 0.5 mg/L</td>
+        <td class="t-act">Rising → stop feeding, check fish, contact management same day.</td>
+      </tr>
+      <tr>
+        <td><strong>Nitrite</strong></td>
+        <td class="t-val">0 – 0.5 mg/L</td>
+        <td class="t-act">Rising → check airflow and biofilter. Report same day.</td>
+      </tr>
+      <tr>
+        <td><strong>Nitrate</strong></td>
+        <td class="t-val">5 – 150 mg/L</td>
+        <td class="t-act">Should always be present — it is plant food. Very low = check mineralisation.</td>
+      </tr>
+    </table>
+
+    <div class="targets-head">Fish</div>
+    <table class="targets">
+      <tr><th>What</th><th>Target</th><th>Watch for</th></tr>
+      <tr>
+        <td><strong>Feeding</strong></td>
+        <td class="t-val">3× daily<br><span style="font-size:11px;font-weight:400;color:#888">7am · 12pm · 5pm</span></td>
+        <td class="t-act">Food left after 10 min → reduce the amount.</td>
+      </tr>
+      <tr>
+        <td><strong>Feed amount</strong></td>
+        <td class="t-val">1% body<br>weight/day</td>
+        <td class="t-act">Weigh 10 fish per cage monthly to keep the calculation accurate.</td>
+      </tr>
+      <tr>
+        <td><strong>Harvest weight</strong></td>
+        <td class="t-val">300 – 500g</td>
+        <td class="t-act">Estimated March–April 2027. Monthly weighing tracks progress.</td>
+      </tr>
+    </table>
+
+    <div class="targets-head">System</div>
+    <table class="targets">
+      <tr><th>What</th><th>Target</th><th>Watch for</th></tr>
+      <tr>
+        <td><strong>Autosyphon cycle</strong></td>
+        <td class="t-val">15 – 18 min</td>
+        <td class="t-act">Outside range → adjust standpipe. No planting until confirmed in spec.</td>
+      </tr>
+      <tr>
+        <td><strong>Dry zone</strong></td>
+        <td class="t-val">50 – 75mm</td>
+        <td class="t-act">Too wet or too dry → adjust and report.</td>
+      </tr>
+      <tr>
+        <td><strong>Mineralisation</strong></td>
+        <td class="t-val">Every 4 days</td>
+        <td class="t-act">50g per nutrient into degassing tank. Never skip.</td>
+      </tr>
+    </table>
+
+    <div class="targets-head">Reporting</div>
+    <table class="targets">
+      <tr><th>What</th><th>When</th></tr>
+      <tr><td><strong>Temperature log</strong></td><td class="t-val">3× daily — every day. Never stops.</td></tr>
+      <tr><td><strong>Water chemistry test</strong></td><td class="t-val">Every Friday</td></tr>
+      <tr><td><strong>Monday report</strong></td><td class="t-val">Before noon, every Monday</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<!-- ══ BIGGER PICTURE ══ -->
+<div id="bigger" class="sec">
+
+  <div class="card card-dark">
+    <h3>The Bigger Picture</h3>
+    <p>Everything in this plan — the daily rounds, the Monday reports, the autosyphon timings, the harvest records — is building toward something larger than one farm in Shorobe.</p>
+  </div>
+
+  <div class="card">
+    <div class="milestone">
+      <div class="ms-icon">🏪</div>
+      <div class="ms-text">
+        <h4>Commercial production means community supply</h4>
+        <p>When the farm reaches reliable commercial output, the revenue from lodge sales subsidises food at prices the local community can afford. The Okavango lodges pay premium prices. That margin makes it possible to sell to local families, schools, and community kitchens at a fraction of the cost. The lodge market and the community market work together — neither works as well without the other.</p>
+      </div>
+    </div>
+    <div class="milestone">
+      <div class="ms-icon">🎓</div>
+      <div class="ms-text">
+        <h4>The training programme changes the scale of what is possible</h4>
+        <p>One farm feeds one community. A training programme that teaches aquaponics to ten farmers per quarter multiplies that impact across Botswana. The knowledge built at this farm — including the mistakes made and lessons learned — becomes the curriculum. The goal is a working model that any motivated person in Botswana can replicate with support. You will be part of teaching that.</p>
+      </div>
+    </div>
+    <div class="milestone">
+      <div class="ms-icon">🐟</div>
+      <div class="ms-text">
+        <h4>The fish tell the longest story</h4>
+        <p>The tilapia in the tank right now will reach harvest weight in early 2027. That first fish harvest — handled and sold legally and professionally — is a milestone that takes this farm from a growing operation to a complete food production system. It takes over a year of daily care to get there. Every feeding, every temperature check, every clean Monday report moves that milestone closer.</p>
+      </div>
+    </div>
+    <div class="milestone">
+      <div class="ms-icon">🌍</div>
+      <div class="ms-text">
+        <h4>This farm is proof of something</h4>
+        <p>It is proof that fresh, nutritious food can be grown year-round in the Okavango region without importing it, without wasting water, and without depending on supply chains that fail. That proof has value far beyond this greenhouse. It shows what is possible here.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quote">
+    <p>"The goal right now is not revenue. It is a farm that runs so well that revenue becomes inevitable. Get the foundation right and everything else follows."</p>
+    <cite>— Bruce &amp; Oaklea Elfstrom</cite>
+  </div>
+
+</div>
+
+<script>
+const sectionTitles = {
+  who:'Who We Are', docs:'Your Documents', phases:'The Six Phases',
+  targets:'Your Targets', bigger:'Bigger Picture'
+};
+
+let currentSection = 'who';
+let sectionHistory = [];
+
+function navigateTo(sec, addHistory){
+  if(addHistory && sec !== currentSection) sectionHistory.push(currentSection);
+  currentSection = sec;
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  const el = document.getElementById(sec);
+  if(el) el.classList.add('on');
+  document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+  const btn = document.querySelector(`.nav-link[data-section="${sec}"]`);
+  if(btn) btn.classList.add('active');
+  document.getElementById('current-section').textContent = sectionTitles[sec] || sec;
+  const backBtn = document.getElementById('back-btn');
+  if(sectionHistory.length > 0) backBtn.classList.add('visible');
+  else backBtn.classList.remove('visible');
+  closeDrawer();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function goBack(){
+  if(sectionHistory.length === 0) return;
+  const prev = sectionHistory.pop();
+  navigateTo(prev, false);
+}
+
+function toggleDrawer(){
+  document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('drawer-overlay').classList.toggle('open');
+}
+
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer-overlay').classList.remove('open');
+}
+
+document.querySelectorAll('.nav-link').forEach(btn => {
+  btn.addEventListener('click', () => navigateTo(btn.dataset.section, true));
+});
+</script>
+</body>
+</html>

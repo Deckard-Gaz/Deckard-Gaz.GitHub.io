@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crop Rotation & Media Sterilisation — Delta Aquaponics Reference</title>
+<style>
+  :root {
+    --green:#1C3A2A; --gold:#c8a84b; --sand:#f5f0e8; --cream:#fdf8f0;
+    --text:#2a2a2a; --muted:#666; --border:#ddd8cc;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',Arial,sans-serif; background:var(--sand); color:var(--text); }
+
+  .topbar {
+    background:var(--green); padding:14px 20px;
+    display:flex; align-items:center; gap:12px;
+    border-bottom:3px solid var(--gold);
+  }
+  .topbar a { color:rgba(255,255,255,0.7); text-decoration:none; font-size:13px; }
+  .topbar a:hover { color:#fff; }
+  .topbar span { color:rgba(255,255,255,0.35); }
+  .topbar h1 { color:#fff; font-size:1rem; font-weight:700; flex:1; }
+
+  .doc-body { max-width:760px; margin:0 auto; padding:24px 20px 60px; }
+
+  .hero {
+    background:var(--green); border-radius:14px;
+    padding:22px 24px; margin-bottom:24px;
+    border-left:5px solid var(--gold);
+  }
+  .hero h2 { color:var(--gold); font-size:1.15rem; margin-bottom:6px; }
+  .hero p { color:rgba(255,255,255,0.8); font-size:13px; line-height:1.7; }
+
+  h2.section-head {
+    font-size:1.05rem; color:var(--green); font-weight:800;
+    margin:28px 0 12px; padding-bottom:6px;
+    border-bottom:2px solid var(--gold);
+    display:flex; align-items:center; gap:8px;
+  }
+
+  .card {
+    background:#fff; border-radius:12px; padding:18px 20px;
+    margin-bottom:14px; border:1px solid var(--border);
+  }
+  .card h3 { font-size:0.95rem; color:var(--green); margin-bottom:10px; font-weight:700; }
+  .card p, .card li { font-size:13.5px; color:var(--text); line-height:1.7; }
+  .card ul, .card ol { margin:8px 0 8px 18px; }
+  .card li { margin-bottom:5px; }
+
+  .step-block {
+    background:#f0fdf4; border-radius:10px; padding:14px 16px;
+    margin:10px 0; border-left:4px solid #16a34a;
+  }
+  .step-block .step-num {
+    font-size:11px; font-weight:800; color:#14532d;
+    letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px;
+  }
+  .step-block p { font-size:13px; color:#166534; line-height:1.6; }
+
+  .warn {
+    background:#fff7ed; border-radius:10px; padding:14px 16px;
+    margin:10px 0; border-left:4px solid #ea580c;
+  }
+  .warn .warn-head { font-size:12px; font-weight:800; color:#9a3412; margin-bottom:5px; text-transform:uppercase; letter-spacing:.06em; }
+  .warn p, .warn li { font-size:13px; color:#7c2d12; line-height:1.6; }
+  .warn ul { margin:6px 0 0 16px; }
+
+  .info {
+    background:#eff6ff; border-radius:10px; padding:14px 16px;
+    margin:10px 0; border-left:4px solid #2563eb;
+  }
+  .info .info-head { font-size:12px; font-weight:800; color:#1e3a5f; margin-bottom:5px; text-transform:uppercase; letter-spacing:.06em; }
+  .info p { font-size:13px; color:#1e40af; line-height:1.6; }
+
+  .risk-table { width:100%; border-collapse:collapse; margin:10px 0; font-size:13px; }
+  .risk-table th {
+    background:var(--green); color:#fff; padding:9px 12px;
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em;
+  }
+  .risk-table td { padding:9px 12px; border-bottom:1px solid #e5e0d8; }
+  .risk-table tr:nth-child(even) td { background:#f9f7f3; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:700; }
+  .pill.green { background:#dcfce7; color:#14532d; }
+  .pill.amber { background:#fef3c7; color:#78350f; }
+  .pill.red { background:#fee2e2; color:#7f1d1d; }
+
+  .source-list { font-size:12px; color:var(--muted); margin-top:6px; }
+  .source-list a { color:#2563eb; }
+
+  .family-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0;
+  }
+  @media(max-width:500px){ .family-grid { grid-template-columns:1fr; } }
+  .family-card {
+    background:#f9f7f3; border-radius:8px; padding:11px 13px;
+    border:1px solid var(--border);
+  }
+  .family-card .fname { font-size:12px; font-weight:800; color:var(--green); margin-bottom:4px; text-transform:uppercase; letter-spacing:.05em; }
+  .family-card p { font-size:12.5px; color:#555; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../library.html">← Library</a>
+  <span>/</span>
+  <h1>Crop Rotation &amp; Media Sterilisation Guide</h1>
+</div>
+
+<div class="doc-body">
+
+  <div class="hero">
+    <h2>🔄 Crop Rotation &amp; System Sterilisation — Delta Aquaponics</h2>
+    <p>This reference covers three connected topics: which crops should not follow which in the same location, how to sterilise your media and barrels between crops, and why aquaponics systems have a natural disease advantage that changes the rules compared to soil farming. Compiled from peer-reviewed research and commercial aquaponics practice.</p>
+  </div>
+
+  <!-- SECTION 1: WHY ROTATION MATTERS -->
+  <h2 class="section-head">🌱 Why Crop Rotation Matters in Aquaponics</h2>
+
+  <div class="card">
+    <h3>The core problem</h3>
+    <p>When the same crop family is planted in the same location repeatedly, pathogens and insect pests that target that family accumulate in the growing media, on container walls, and in the surrounding greenhouse environment. Each new planting inherits the previous crop's disease load.</p>
+    <p style="margin-top:8px">In aquaponics this risk is partly offset by a natural advantage: aquaponic water actively suppresses waterborne pathogens. A 2021 peer-reviewed study (Morales-Suárez et al.) found aquaponic water inhibited <em>Pythium aphanidermatum</em> growth by <strong>36–75%</strong> compared to hydroponic water — because the fish waste cultivates beneficial microbial communities (Methyloversatilis, Lactobacillus, Burkholderiaceae) that outcompete fungal pathogens. This means the <em>water</em> is working for you. The main remaining risk is what survives <em>in the media</em> and on container surfaces.</p>
+  </div>
+
+  <div class="card">
+    <h3>The key rule: rotation tracks the FAMILY, not the variety</h3>
+    <p>Tomato and pepper are both Solanaceae. Smile lettuce and Elise Prime are both Asteraceae. Rotating tomato → pepper is <strong>not rotation</strong> — both are equally susceptible to Tuta absoluta, Fusarium wilt, and bacterial spot. You must move to a different family, or sterilise the media entirely.</p>
+  </div>
+
+  <!-- SECTION 2: CROP FAMILIES -->
+  <h2 class="section-head">🏷️ Crop Families — Delta Farm</h2>
+
+  <div class="family-grid">
+    <div class="family-card">
+      <div class="fname">🍅 Solanaceae — HIGH RISK</div>
+      <p>Tomato (all varieties) · Bell pepper · Sweet pepper · Chilli pepper · Capsicum (all types) · Brinjal / Eggplant<br><br>Every pepper — bell, sweet, chilli, jalapeño, habanero, bird's eye — is Solanaceae and shares the same disease and pest susceptibility as tomato. Rotating pepper → tomato or tomato → pepper is <strong>not rotation</strong>. Highest disease pressure. Tuta absoluta, Fusarium wilt, bacterial spot, TYLCV. Longest break required between cycles.</p>
+    </div>
+    <div class="family-card">
+      <div class="fname">🥗 Asteraceae — MEDIUM</div>
+      <p>All lettuce: Smile, Multigreen, Elise Prime, Commander<br>Pythium root rot main risk. Aquaponic water suppresses it significantly.</p>
+    </div>
+    <div class="family-card">
+      <div class="fname">🌈 Chenopodiaceae — LOW</div>
+      <p>Swiss Chard · Spinach<br>Minimal pest/disease crossover with other Delta crops. Good rotation partner for Solanaceae locations.</p>
+    </div>
+    <div class="family-card">
+      <div class="fname">🌿 Lamiaceae — LOW</div>
+      <p>Basil · Mint · Most herbs<br>Low disease pressure. Excellent rotation after Solanaceae — also repels many Solanaceae pests.</p>
+    </div>
+    <div class="family-card">
+      <div class="fname">🥕 Apiaceae — LOW</div>
+      <p>Carrot<br>Low crossover with other families. Good rotation partner.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 3: ROTATION RULES -->
+  <h2 class="section-head">📋 Rotation Rules by Location</h2>
+
+  <table class="risk-table">
+    <tr>
+      <th>Location</th>
+      <th>Previous crop</th>
+      <th>Next crop</th>
+      <th>Risk</th>
+      <th>App action</th>
+    </tr>
+    <tr>
+      <td>Barrel</td>
+      <td>Solanaceae</td>
+      <td>Solanaceae</td>
+      <td><span class="pill red">HIGH</span></td>
+      <td>Block — require media sterilisation + management approval</td>
+    </tr>
+    <tr>
+      <td>Barrel</td>
+      <td>Solanaceae</td>
+      <td>Solanaceae — <em>media sterilised</em></td>
+      <td><span class="pill green">LOW</span></td>
+      <td>Allow — sterilisation resets the location</td>
+    </tr>
+    <tr>
+      <td>Barrel</td>
+      <td>Solanaceae</td>
+      <td>Different family</td>
+      <td><span class="pill green">LOW</span></td>
+      <td>Allow — good rotation</td>
+    </tr>
+    <tr>
+      <td>DWC bed</td>
+      <td>Asteraceae (lettuce)</td>
+      <td>Asteraceae (lettuce)</td>
+      <td><span class="pill amber">MEDIUM</span></td>
+      <td>Warn — aquaponic water suppresses Pythium but successive same-family plantings reduce that protection</td>
+    </tr>
+    <tr>
+      <td>DWC bed</td>
+      <td>Any</td>
+      <td>Different family</td>
+      <td><span class="pill green">NONE</span></td>
+      <td>Allow — recommended</td>
+    </tr>
+  </table>
+
+  <!-- SECTION 4: TUTA FALLOW -->
+  <h2 class="section-head">🦟 Tuta absoluta — Break Period</h2>
+
+  <div class="card">
+    <h3>Why Tuta requires a fallow period even when media is sterilised</h3>
+    <p>Tuta absoluta (tomato leafminer) has a soil/media stage in its lifecycle: mature larvae leave the plant and build silk cocoons at the base of the plant or in the growing media to pupate. The pupae survive in media and on greenhouse surfaces (walls, floor, other plant material) until the next Solanaceae crop provides a host.</p>
+    <p style="margin-top:8px">Sterilising the media removes pupae <em>in the media</em>. But adult moths can fly — and Tuta can survive in the broader greenhouse environment and reinfect a new Solanaceae crop planted too soon after the previous one.</p>
+    <p style="margin-top:8px"><strong>Recommended fallow period: minimum 6 weeks</strong> from when Solanaceae plants are removed to when new Solanaceae plants go in. During this period the greenhouse should have no Solanaceae — not even seedlings — to break the reproductive cycle. Source: <em>Sustainable Management of Tuta absoluta</em>, JIPM 2022.</p>
+  </div>
+
+  <div class="info">
+    <div class="info-head">What to do during the 6-week break</div>
+    <p>Remove ALL Solanaceae plant material from the greenhouse — including fallen leaves, old stems, and any weeds in the Solanaceae family. Clean container walls, greenhouse floor corners, and any surface where pupae might have been deposited. If possible, let the greenhouse heat up by closing it during midday — high temperatures accelerate pupal death. Swiss chard, basil, or herbs can be planted in the cleared barrels during this period.</p>
+  </div>
+
+  <!-- SECTION 5: MEDIA STERILISATION PROTOCOL -->
+  <h2 class="section-head">🧪 Media Sterilisation Protocol — Step by Step</h2>
+
+  <div class="warn">
+    <div class="warn-head">⚠️ Critical — disconnect from fish system first</div>
+    <ul>
+      <li>Do NOT pour bleach or H₂O₂ into the active fish system. Both kill fish and beneficial bacteria immediately.</li>
+      <li>Remove the barrel or media completely from the system before cleaning.</li>
+      <li>Even trace bleach residue after rinsing can harm fish — follow all rinse steps.</li>
+      <li>Do not return cleaned media to the system until fully dry.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Hydroton / Clay Pebbles — Full Sterilisation</h3>
+    <p style="margin-bottom:10px"><em>Use after any Solanaceae crop or after confirmed disease (Fusarium, Pythium, bacterial wilt). Use a large bucket or tub outside the fish area.</em></p>
+
+    <div class="step-block">
+      <div class="step-num">Step 1 — Remove all plant material</div>
+      <p>Pull out every root, stem fragment, and any visible silk cocoons (Tuta pupae build white/cream silk cocoons about 5mm long in the media and at the base of plants). This is the most important step for Tuta. Do not skip it.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 2 — Physical wash</div>
+      <p>Fill your tub with the media and water. Stir and agitate vigorously to dislodge roots and debris. Drain. Repeat 3–4 times until the water runs mostly clear.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 3 — Bleach soak</div>
+      <p>Mix: <strong>2 teaspoons plain household bleach per litre of water</strong> (use unscented sodium hypochlorite bleach only — no lemon, no added cleaners). Submerge all media completely. Soak for <strong>1 hour</strong>.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 4 — H₂O₂ neutralisation (removes all chlorine)</div>
+      <p>Add food-grade 3% hydrogen peroxide to the bleach water. It will fizz and hiss — this is normal. The reaction converts bleach into oxygen + water + salt, eliminating all chlorine. Wait <strong>10 minutes</strong>. The media is now safe to rinse.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 5 — Triple rinse</div>
+      <p>Drain completely. Fill with fresh clean water, agitate, drain. Repeat 3 times.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 6 — Sun dry</div>
+      <p>Spread media out in full sun and leave for <strong>at least 24 hours</strong>. UV kills any remaining pathogens. Drying also ensures no moisture-trapped chlorine residue. Do not put damp media back into the system.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 6: CONTAINER STERILISATION -->
+  <h2 class="section-head">🪣 Container / Barrel Sterilisation</h2>
+
+  <div class="card">
+    <h3>Plastic barrels and containers after Solanaceae</h3>
+    <p style="margin-bottom:10px"><em>Do this every time a barrel completes a Solanaceae crop. Also do it if you can see discolouration, slime, or root adhesion on the inside walls.</em></p>
+
+    <div class="step-block">
+      <div class="step-num">Step 1 — Empty completely</div>
+      <p>Remove all media, roots, and any growing material. Bag and remove from the greenhouse — do not compost Solanaceae material that had Tuta or disease.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 2 — Scrub with soapy water</div>
+      <p>Use a stiff brush and dish soap. Scrub all inside surfaces, including the bottom. Remove ALL visible organic matter — bleach is inactivated by organic material, so this step determines how well the bleach works.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 3 — Rinse clean</div>
+      <p>Rinse out all soap and loose debris with clean water.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 4 — Bleach soak</div>
+      <p>Mix: <strong>1 part household bleach to 9 parts water</strong> (e.g. 100ml bleach + 900ml water). Fill or coat the inside of the container with this solution. Leave for <strong>minimum 10 minutes</strong>, ideally 30 minutes.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 5 — Triple rinse</div>
+      <p>Rinse thoroughly with clean water 3 times. Important: pour bleach solution out into a drain or onto bare ground, not near the fish tanks or garden.</p>
+    </div>
+
+    <div class="step-block">
+      <div class="step-num">Step 6 — Air dry in sun</div>
+      <p>Leave upside down in full sun for at least 4 hours before refilling with fresh media.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 7: WHAT YOU CAN PLANT INSTEAD -->
+  <h2 class="section-head">✅ What to Plant in a Cleared Solanaceae Barrel</h2>
+
+  <div class="card">
+    <p>During or after the 6-week Tuta fallow, the cleared barrel can be planted with anything <em>not</em> in the Solanaceae family. Good options for Delta's system:</p>
+    <ul style="margin-top:8px">
+      <li><strong>Swiss Chard</strong> (Chenopodiaceae) — excellent first rotation after Solanaceae. Cut-and-come. Long season. Dual-use crop (salad + cooking).</li>
+      <li><strong>Basil</strong> (Lamiaceae) — grows well in barrels, actively repels many Solanaceae pests including thrips and aphids. Good companion if Solanaceae remain nearby.</li>
+      <li><strong>Mint</strong> (Lamiaceae) — aggressive grower, good in isolation.</li>
+      <li><strong>Herbs generally</strong> — low disease pressure, different nutrient profile, excellent rotation partner.</li>
+    </ul>
+    <p style="margin-top:8px">After one or two non-Solanaceae crop cycles (typically 3–6 months), a sterilised barrel can host Solanaceae again. Management should confirm this based on observed pest pressure in the greenhouse.</p>
+  </div>
+
+  <!-- SECTION 8: SOURCES -->
+  <h2 class="section-head">📚 Sources</h2>
+
+  <div class="card">
+    <div class="source-list">
+      <p style="margin-bottom:6px"><strong>Disease suppression in aquaponics:</strong><br>
+      Morales-Suárez et al. (2020). <em>Microbial Origin of Aquaponic Water Suppressiveness against Pythium aphanidermatum Lettuce Root Rot Disease.</em> PMC7694120. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7694120/" target="_blank">pmc.ncbi.nlm.nih.gov/articles/PMC7694120/</a></p>
+
+      <p style="margin-bottom:6px"><strong>Tuta absoluta 6-week fallow:</strong><br>
+      Ortega-Arenas et al. (2022). <em>Sustainable Management of Tuta absoluta: Case Studies from Latin America.</em> Journal of Integrated Pest Management 13(1). <a href="https://academic.oup.com/jipm/article/13/1/15/6586048" target="_blank">academic.oup.com/jipm</a></p>
+
+      <p style="margin-bottom:6px"><strong>Tuta absoluta pupal survival in soil/media:</strong><br>
+      Yalçın et al. (2025). <em>Effects of Soil Moisture on Pupation, Survival, and Emergence of Tuta absoluta.</em> Insects 17(6). <a href="https://doi.org/10.3390/insects17060603" target="_blank">doi.org/10.3390/insects17060603</a></p>
+
+      <p style="margin-bottom:6px"><strong>Aquaponics vs hydroponics disease susceptibility:</strong><br>
+      Sirakov et al. (2021). <em>Susceptibility to Water-Borne Plant Diseases in Hydroponic vs. Aquaponic Systems.</em> Aquaculture 544. <a href="https://www.sciencedirect.com/science/article/pii/S0044848621007560" target="_blank">ScienceDirect</a></p>
+
+      <p style="margin-bottom:6px"><strong>Hydroton sterilisation protocol:</strong><br>
+      Community synthesis from RollItUp grower forums and Upstart University hydroponic sanitation guides. <a href="https://www.rollitup.org/t/cleaning-hydroton-bleach-h2o2-the-science.450019/" target="_blank">rollitup.org</a> · <a href="https://university.upstartfarmers.com/blog/how-to-sanitize-and-sterilize-your-hydroponic-system" target="_blank">upstartfarmers.com</a></p>
+
+      <p><strong>Container disinfection:</strong><br>
+      Iowa State University Extension. <em>How to Clean and Disinfect Plant Containers.</em> <a href="https://yardandgarden.extension.iastate.edu/how-to/how-clean-and-disinfect-plant-containers" target="_blank">extension.iastate.edu</a></p>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;padding:14px 16px;background:#f9f7f3;border-radius:8px;font-size:12px;color:#999;border:1px solid var(--border)">
+    Compiled June 2026 · Delta Aquaponics, Shorobe, Botswana · For farm team reference only
+  </div>
+
+</div>
+</body>
+</html>
