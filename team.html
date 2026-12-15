@@ -832,7 +832,7 @@ body{
 
 <script>
 (function(){
-  var BUILD='20260808-328';
+  var BUILD='20260808-329';
   var stored=localStorage.getItem('dap_build_v');
   if(stored && stored!==BUILD){ localStorage.setItem('dap_build_v',BUILD); location.reload(true); return; }
   localStorage.setItem('dap_build_v',BUILD);
@@ -6177,7 +6177,7 @@ function _seedSlotsFor(b){   // → {slots:[...], what:'the 2 oldest trays'|'the
   var L=FARM_LAYOUT[b.zone]; if(!L) return {slots:[],what:'',n:0,plants:Math.round(b.count/SEED_EXTRA)};
   if(b.zone==='gravel'){ var all=[]; for(var s=1;s<=L.per;s++) all.push(s);
     return {slots:all, what:'the whole row — all '+L.per+' barrels', n:L.per, plants:Math.round(b.count/SEED_EXTRA)}; }
-  if(b.zone==='wicking'){ var wi=[]; for(var w=1;w<=L.per;w++){ if(slotDefaultCrop('wicking',1,w)===b.crop) wi.push(w); }
+  if(b.zone==='wicking'){ var wi=[]; for(var w=1;w<=L.per;w++){ var wu=getUnit('wicking',1,w); if(!wu||!wu.planted) wi.push(w); }   // b329: no plan crops on the wicking beds - the empty sections
     return {slots:wi, what:'the wicking bed', n:wi.length, plants:Math.round(b.count/SEED_EXTRA)}; }
   // DWC: the trays that belong to this crop (a split bed has two halves), empty trays first, then the oldest planted
   var from=1, to=L.per, half=[]; for(var t=1;t<=L.per;t++){ if(slotDefaultCrop(b.zone,b.group,t)===b.crop) half.push(t); }
@@ -13122,7 +13122,7 @@ function _recWhenView(){
 }
 function _recWhereView(){
   var r=REC;
-  var zones=[['dwc','DWC beds'],['gravel','Gravel rows'],['wicking','Wicking (root crops)']];
+  var zones=[['dwc','DWC beds'],['gravel','Gravel rows'],['wicking','Wicking beds']];
   if(r.verb==='harvest') zones.push(['fish','Fish cages']);   // fish: only "harvest" applies
   var h=_recBar('Where?','back')+'<div class="rwrap"><div class="rlbl">Which area</div>';
   h+=zones.map(function(z){ return '<button class="rbig" style="padding:14px 16px;margin-bottom:8px" onclick="_recPickZone(\''+z[0]+'\')"><i class="ti ti-map-pin" style="color:#1B5E20"></i><div class="rl1" style="flex:1">'+z[1]+'</div>'+(r.zone===z[0]?'<i class="ti ti-check" style="color:#1B5E20;font-size:20px"></i>':'')+'</button>'; }).join('');
@@ -14105,7 +14105,7 @@ function seedWinterPlan(){
     plantUnit('gravel',r,gh+2,slotDefaultCrop('gravel',r,gh+2),_wpDate(0));
   }
   // Wicking: 4 root crops direct-sown today (roots can go straight in).
-  for(var w=1;w<=FARM_LAYOUT.wicking.per;w++){ plantUnit('wicking',1,w,slotDefaultCrop('wicking',1,w),_wpDate(0)); }
+  for(var w=1;w<=FARM_LAYOUT.wicking.per;w++){ plantUnit('wicking',1,w,WICKING_DEMO[w-1],_wpDate(0)); }
 }
 // Human override: force "harvest now" on a bed/row with a reason. Reuses the
 // red-urgent signal + jobs list — no new system. The clock is advice; a person
@@ -14140,8 +14140,12 @@ const FARM_LAYOUT = {
   // that fits the area and its spacing). Kept as ONE zone of 8 sections so every caller that loops L.per grows with it and the saved
   // Bed 1 data stays valid: sections 1-4 = Bed 1, sections 5-8 = Bed 2. A bed with one crop = its four sections all that crop.
   // The crops below are only the plan until Starting day records what is really there.
-  wicking:{ label:'Wicking', groups:1, per:8, crops:['carrot','beetroot','springonion','radish','carrot','beetroot','springonion','radish'] }
+  // b329 (Bruce, 15 Dec: "yes" to removing the guesses): NO plan crops for the wicking beds - they are Mobe's choice (up to four crops or one,
+  // like soil gardening). An empty section just says "empty"; the app only names what has really been planted.
+  wicking:{ label:'Wicking', groups:1, per:8 }
 };
+// made-up crops for the DEMO farm and the old winter-plan seeder only (the real farm has no wicking plan)
+const WICKING_DEMO=['carrot','beetroot','springonion','radish','carrot','beetroot','springonion','radish'];
 // b314: which wicking bed a section is in, and its number inside that bed (sections 1-4 = Bed 1, 5-8 = Bed 2)
 function _wkBed(s){ return Math.ceil(s/4); }
 function _wkLbl(s){ return 'Bed '+_wkBed(s)+' &middot; '+(((s-1)%4)+1); }
@@ -19856,7 +19860,7 @@ function _demoSeed(){
   for(var b=1;b<=FARM_LAYOUT.dwc.groups;b++) for(var s=1;s<=FARM_LAYOUT.dwc.per;s++){ plantUnit('dwc',b,s,slotDefaultCrop('dwc',b,s),day(((s-1)%6)*7+rint(0,3))); }
   for(s=1;s<=12;s++){ plantUnit('gravel',1,s,'yolo',day(130)); plantUnit('gravel',2,s,'starchilli',day(130)); plantUnit('gravel',3,s,slotDefaultCrop('gravel',3,s),day(85)); }
   for(var r=4;r<=6;r++) for(s=1;s<=12;s++){ plantUnit('gravel',r,s,slotDefaultCrop('gravel',r,s),day((r===5&&s>6)?30:60)); }
-  for(s=1;s<=FARM_LAYOUT.wicking.per;s++) plantUnit('wicking',1,s,slotDefaultCrop('wicking',1,s),day(62));
+  for(s=1;s<=FARM_LAYOUT.wicking.per;s++) plantUnit('wicking',1,s,WICKING_DEMO[s-1],day(62));
   var U=getUnits(); Object.keys(U).forEach(function(k4){ U[k4]._demo=1;
     if(lastSpray && /^gravel:1:/.test(k4)) U[k4].spray={product:lastSpray.product, pest:lastSpray.pest, at:lastSpray.d, withhold:lastSpray.wh, clearsOn:_recAddDays(lastSpray.d,lastSpray.wh)}; });
   saveUnits(U);
