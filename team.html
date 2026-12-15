@@ -832,7 +832,7 @@ body{
 
 <script>
 (function(){
-  var BUILD='20260808-331';
+  var BUILD='20260808-332';
   var stored=localStorage.getItem('dap_build_v');
   if(stored && stored!==BUILD){ localStorage.setItem('dap_build_v',BUILD); location.reload(true); return; }
   localStorage.setItem('dap_build_v',BUILD);
@@ -13712,8 +13712,9 @@ function recApply(){
     var buyer=(sold&&r.d.buyer)?r.d.buyer.trim():null;
     var company=null, camp=null;   // b279: company → camp
     if(buyer){ if(_isCompany(buyer)){ company=buyer; camp=(r.d.camp||'').trim()||null; } else { camp=buyer; company=((r.d.company!=null)?r.d.company:_campCompany(buyer))||null; } }
+    var _hvAge=_hvAges(r.date);   // b332: the real age at harvest (read BEFORE the units change)
     _recEachSlot(function(z,g,s,u){ if(!u||!u.planted) return; (u.history=u.history||[]).push({t:part?'picked some':'harvested',date:r.date,n:weight||''}); if(full){ pullUnit(z,g,s,'harvested'); } else if(part){ setUnit(z,g,s,u); } else { cutUnit(z,g,s); } });
-    logEntry('harvest','Harvested: '+_recCropLabel()+' — '+loc,{cultivarId:cropId||undefined,location:loc,count:count||undefined,weight:weight||undefined,avgWeight:avgWeight||undefined,buyer:buyer||undefined,company:company||undefined,camp:camp||undefined,pricePerUnit:price||undefined,priceUnit:(sold&&price)?(r.d.per==='head'?'head':'kg'):undefined,totalRevenueBWP:revenue||undefined,htype:(part?'part':(full?'full':'cut')),note:(full?'Full harvest':(part?'Partial harvest':'Cut & come'))+(sold?' · SOLD':(r.d.sold===false?' · not sold':''))+(r.why?(' · '+r.why):''),ts:ts});
+    logEntry('harvest','Harvested: '+_recCropLabel()+' — '+loc,{cultivarId:cropId||undefined,location:loc,ageMin:_hvAge.min,ageMax:_hvAge.max,ageGuess:_hvAge.guess,hotSeason:_hvAge.hot,count:count||undefined,weight:weight||undefined,avgWeight:avgWeight||undefined,buyer:buyer||undefined,company:company||undefined,camp:camp||undefined,pricePerUnit:price||undefined,priceUnit:(sold&&price)?(r.d.per==='head'?'head':'kg'):undefined,totalRevenueBWP:revenue||undefined,htype:(part?'part':(full?'full':'cut')),note:(full?'Full harvest':(part?'Partial harvest':'Cut & come'))+(sold?' · SOLD':(r.d.sold===false?' · not sold':''))+(r.why?(' · '+r.why):''),ts:ts});
   } else if(r.verb==='cut'){
     _recEachSlot(function(z,g,s,u){ if(!u||!u.planted) return; cutUnit(z,g,s); });
     logEntry('harvest','Cut: '+_recCropLabel()+' — '+loc,{location:loc,note:'Cut & come'+(r.why?(' · '+r.why):''),ts:ts});
@@ -13896,7 +13897,10 @@ function openUnitDetail(zone,group,slot){
   var timing='';
   if(planted && crop!=='Empty'){ var hd=_harvestOpenDay(u.crop);
     if(lc.type==='fruit'||lc.type==='herb'){ timing='Standing crop — keeps giving for months; replaced on yield decline, not a countdown.'; }
-    else if(hd && age!=null){ var dd=hd-age; timing = dd>0 ? ('Ready in about '+dd+' day'+(dd===1?'':'s')) : (dd===0?'Ready today':('Ready now — '+(-dd)+' day'+(dd===-1?'':'s')+' past the ideal point')); }
+    else if(hd && age!=null){ var dd=hd-age;
+      // b332: our days are a GUIDE — the crew knows best (words, and the crew's "not yet")
+      timing = (u&&u.notYet&&u.notYet.until>TODAY_STR) ? ('You said not yet. The app looks again on '+_dShort(u.notYet.until)+(u.notYet.reason?(' ('+_esc(u.notYet.reason)+')'):'')+'.')
+        : (dd>0 ? ('Our guide says ready in about '+dd+' day'+(dd===1?'':'s')+'. You know best.') : (dd===0?'Our guide says ready today. You know best.':('Past our guide&rsquo;s usual day by '+(-dd)+' day'+(dd===-1?'':'s')+'. Harvest when you judge it ready.'))); }
   }
   // b271 (Bruce, 18 Nov): "it says Basil · Row 1 — I can't tell if that's the plant or the row". Name the ONE plant.
   if(u&&u.planted&&u.crop) crop=_cropDisp(_cropIdFor(u.crop));
@@ -13904,7 +13908,7 @@ function openUnitDetail(zone,group,slot){
     +((u&&u.planted)?'<div style="font-size:12.5px;color:#374151;margin:-4px 0 10px">Planted '+_dShort(u.planted)+(u.start?' '+(_START_LBL[u.start]||''):'')+' &middot; '+unitAge(u)+' days ago'+(_fromStartDay(u)?' <span style="color:#8a6d1b">(a best guess from Starting day)</span>':'')+'</div>':'')
     +((u&&u.fill)?'<div style="font-size:12.5px;color:#374151;margin:-4px 0 10px">'+({full:'Tray is full',most:'About three-quarters full',half:'About half full',few:'Just a few plants'}[u.fill]||'')+(u.fillN?' &middot; about '+u.fillN+' of '+(FARM_LAYOUT.dwc.holes||27)+' holes':'')+'</div>':'')
     +((zone==='gravel'||zone==='dwc')?'<div onclick="openGroupDetail(\''+zone+'\','+group+')" style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:#1B5E20;cursor:pointer;margin:-4px 0 10px;padding:4px 0"><i class="ti ti-list"></i> See all of '+_placeName(zone,group)+'</div>':'');
-  var statusLine='<div style="font-size:14px;font-weight:800;color:'+statusCol+';margin-bottom:'+(timing?'4px':'12px')+'">'+statusTxt+'</div>'+(timing?'<div style="font-size:12px;color:#6b7280;margin-bottom:12px">'+timing+'</div>':'');
+  var statusLine='<div style="font-size:14px;font-weight:800;color:'+statusCol+';margin-bottom:'+(timing?'4px':'12px')+'">'+statusTxt+'</div>'+(timing?'<div style="font-size:12px;color:#6b7280;margin-bottom:12px">'+timing+'</div>':'')+_notYetHtml(zone,group,slot,u,st);
   var foot='<div style="margin-top:16px;font-size:10.5px;color:#9aa39a;text-align:center;line-height:1.4">This screen shows status only. Planting, cutting, harvesting and spraying happen in their own steps.</div>';
   if(!mapFull()){   // crew: crop + what's happening, no analytics
     el.innerHTML='<div style="background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:16px 18px 24px">'+head+statusLine+_spraySheet(zone,group,slot)+foot+'</div>';
@@ -13923,6 +13927,40 @@ function openUnitDetail(zone,group,slot){
   el.style.display='flex';
 }
 function closeUnitDetail(){ var el=document.getElementById('unit-detail'); if(el) el.style.display='none'; }
+// ── b332 (Bruce, 15 Dec: "really we will need to take their lead — our days are suggestions") ──
+// "Not yet": the crew says a tray is not ready though the guide says it is; the app stops calling it ready until that day, and keeps the reason.
+// Nothing is blocked either way — Record always lets anyone harvest. The age at every harvest is also kept (see _hvAges) so the real timings can be learned.
+function _notYetHtml(zone,group,slot,u,st){
+  if(!u||!u.planted) return '';
+  var waiting=u.notYet&&u.notYet.until&&u.notYet.until>TODAY_STR;
+  if(!waiting && !(st&&st.state==='ready')) return '';
+  var base='border:1.5px solid #cbd5c0;background:#fff;color:#1c3c1c;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:800;cursor:pointer;margin:0 6px 6px 0';
+  if(waiting) return '<div style="background:#f5f0e8;border:1px solid #e0d9ce;border-radius:11px;padding:10px 12px;margin:0 0 12px"><div style="font-size:13px;color:#1c1c1c">You said <b>not yet</b>. The app will look again on <b>'+_dShort(u.notYet.until)+'</b>.</div><button onclick="_notYetClear(\''+zone+'\','+group+','+slot+')" style="'+base+';margin-top:8px">It is ready after all: clear it</button></div>';
+  var b=function(fn,d,l){ return '<button onclick="'+fn+'('+d+')" style="'+base+'">'+l+'</button>'; };
+  var one='_notYetTap(\''+zone+'\','+group+','+slot+',', all='_notYetTapAll(\''+zone+'\','+group+',';
+  return '<div style="background:#f5f0e8;border:1px solid #e0d9ce;border-radius:11px;padding:10px 12px;margin:0 0 12px"><div style="font-size:13px;font-weight:800;color:#1c1c1c;margin-bottom:2px">Not ready in your eyes?</div>'
+    +'<div style="font-size:12.5px;color:#475569;margin-bottom:7px">You know best. Tell the app to look again later.</div>'
+    +'<input id="ny-why" maxlength="60" placeholder="Why? (optional, e.g. cool week, still small)" style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5c0;border-radius:9px;padding:9px;font-size:14px;margin-bottom:7px">'
+    +'<div style="font-size:11.5px;font-weight:800;color:#6b7280;margin-bottom:3px">THIS ONE: check again in</div><div>'+b(one,2,'2 days')+b(one,4,'4 days')+b(one,7,'A week')+'</div>'
+    +'<div style="font-size:11.5px;font-weight:800;color:#6b7280;margin:3px 0">ALL READY ONES IN THIS '+(zone==='gravel'?'ROW':'BED')+': check again in</div><div>'+b(all,2,'2 days')+b(all,4,'4 days')+b(all,7,'A week')+'</div></div>';
+}
+function _notYet(zone,group,slots,days,reason){
+  var until=_addDays(TODAY_STR,days), n=0, why=String(reason||'').replace(/[<>"'`\\&]/g,'').trim().slice(0,60);
+  slots.forEach(function(s){ var u=getUnit(zone,group,s); if(!u||!u.planted) return; n++;
+    u.notYet={until:until,reason:why,by:(getSessionWorker()||''),at:TODAY_STR};
+    (u.history=u.history||[]).push({t:'not yet',date:TODAY_STR,reason:(why?(why+' · '):'')+'until '+until}); setUnit(zone,group,s,u); });
+  if(n){ try{ logEntry('note','Not yet: '+_seedWhere(zone,group)+' ('+n+' '+(zone==='gravel'?'barrel':'tray')+(n>1?'s':'')+')',{note:'The crew said it is not ready; the app looks again on '+until+(why?(' — '+why):''),location:_seedWhere(zone,group)}); }catch(e){} }
+  try{ closeUnitDetail(); var mo=document.getElementById('cropmap-overlay'); if(mo&&mo.style.display!=='none') _renderMap(); }catch(e){}
+  try{ _recToast('Got it. The app looks again on '+_dShort(until)); }catch(e){}
+  return n; }
+function _notYetWhy(){ var i=document.getElementById('ny-why'); return i?i.value:''; }
+function _notYetTap(zone,group,slot,days){ return _notYet(zone,group,[slot],days,_notYetWhy()); }
+function _notYetTapAll(zone,group,days){ var L=FARM_LAYOUT[zone], sl=[]; for(var s=1;s<=L.per;s++){ var u=getUnit(zone,group,s); if(u&&u.planted && unitStatus(u).state==='ready') sl.push(s); } return _notYet(zone,group,sl,days,_notYetWhy()); }
+function _notYetClear(zone,group,slot){ var u=getUnit(zone,group,slot); if(u&&u.notYet){ u.notYet=null; (u.history=u.history||[]).push({t:'ready after all',date:TODAY_STR}); setUnit(zone,group,slot,u); }
+  try{ closeUnitDetail(); var mo=document.getElementById('cropmap-overlay'); if(mo&&mo.style.display!=='none') _renderMap(); }catch(e){} }
+// the real age of what was harvested, at the harvest date — so the guide's days can be checked against what the crew actually did (guessed Starting-day ages are marked)
+function _hvAges(date){ var ages=[], g=0, n=0; try{ _recEachSlot(function(z,gr,s,u){ if(u&&u.planted){ n++; var a=Math.max(0,Math.floor((new Date((date||TODAY_STR)+'T00:00:00')-new Date(u.planted+'T00:00:00'))/86400000)); if(!isNaN(a)) ages.push(a); if(_fromStartDay(u)) g++; } }); }catch(e){}
+  return {min:ages.length?Math.min.apply(null,ages):undefined,max:ages.length?Math.max.apply(null,ages):undefined,guess:(n>0&&g===n)?true:undefined,hot:isHotNow()?true:undefined}; }
 // ── b271: Farm Status — row/bed headers, whole-row detail, "what's been done here" ──
 function _dShort(ymd){ if(!ymd) return ''; var d=new Date(ymd+'T00:00:00'); return isNaN(d)?ymd:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }
 function _rangeTxt(list){ list=list.slice().sort(function(a,b){return a-b;}); var out=[], i=0;   // [1,2,3,5] → "1–3, 5"
@@ -14261,6 +14299,8 @@ function unitStatus(u){
   var age=unitAge(u), crop=u.crop, lc=CULTIVAR_LIFE[crop]||{}, hd=_harvestOpenDay(crop);
   var st={state:'growing', age:age, crop:crop, cuts:u.cuts||0, rule:lc.type};
   if(age>=hd) st.state='ready';                                   // head: harvest / pick-go: cut due / standing: pickable
+  // b332 (Bruce, 15 Dec: "the crew leads, the app's days are suggestions"): the crew said "not yet" → it is not called ready until that day
+  if(st.state==='ready' && u.notYet && u.notYet.until && u.notYet.until>TODAY_STR){ st.state='growing'; st.waiting=u.notYet.until; }
   if(lc.type==='fruit'||lc.type==='herb') st.standing=true;
   if(isHotNow() && lc.heatSensitive && age!=null && age>=(hd-7)) st.heat=true;
   return st;
@@ -14723,7 +14763,7 @@ function renderEvergreenWeekHtml(lj){
     +'<div style="font-size:12px;opacity:.92;margin-top:5px;line-height:1.5">It reads what&rsquo;s actually growing and tells you what&rsquo;s ready, what&rsquo;s empty, and what&rsquo;s coming. Do the jobs and tick them off in the daily <b>Today</b> list, or record them as you go.</div></div>';
   h+='<button class="wk-printbtn" onclick="printWeekPlan()"><i class="ti ti-printer"></i> Print / share this week&rsquo;s plan</button>';
   if(lj.ready.length){
-    h+='<div class="sec-lbl"><span class="sec-dot" style="background:#7c3aed"></span>Ready now ('+lj.ready.length+')</div><div class="wk-listcard">';
+    h+='<div class="sec-lbl"><span class="sec-dot" style="background:#7c3aed"></span>Ready by our guide ('+lj.ready.length+')</div><div class="wk-listcard">';
     _groupJobs(lj.ready,function(j){ return [j.zone,j.group,j.crop,j.verb,j.heat?1:0,j.held?1:0].join('|'); }).forEach(function(o){ var j=o.first, hi=o.ages.length?Math.max.apply(null,o.ages):null;
       h+=row('#7c3aed', j.verb+' &mdash; '+_esc(j.crop), _jobWhere(j.zone,j.group,o.slots)+(j.heat?' &middot; <span style="color:#c0392b;font-weight:700">heat: pick sooner</span>':(hi!=null?' &middot; day '+hi:''))
         +(j.held?' &middot; <span style="color:#7c3aed;font-weight:700">under spray until '+_dShort(j.held)+': do not sell</span>':'')); });
@@ -14737,7 +14777,7 @@ function renderEvergreenWeekHtml(lj){
   if(lj.soon.length){
     lj.soon.sort(function(a,b){return a.days-b.days;});
     h+='<div class="sec-lbl"><span class="sec-dot" style="background:#0e7490"></span>Coming this week ('+lj.soon.length+')</div><div class="wk-listcard">';
-    _groupJobs(lj.soon,function(j){ return [j.zone,j.group,j.crop,j.days].join('|'); }).forEach(function(o){ var j=o.first; h+=row('#0e7490', _esc(j.crop)+' &mdash; ready in '+j.days+' day'+(j.days!==1?'s':''), _jobWhere(j.zone,j.group,o.slots)); });
+    _groupJobs(lj.soon,function(j){ return [j.zone,j.group,j.crop,j.days].join('|'); }).forEach(function(o){ var j=o.first; h+=row('#0e7490', _esc(j.crop)+' &mdash; usually ready in '+j.days+' day'+(j.days!==1?'s':''), _jobWhere(j.zone,j.group,o.slots)); });
     h+='</div>';
   }
   if(!lj.ready.length && !lj.replant.length && !lj.soon.length){
@@ -18736,6 +18776,12 @@ _TUT_SECTIONS.plant={ label:'Planting & Farm status', icon:'ti-seeding',
     enter:function(){ try{ closeUnitDetail(); var z=document.querySelectorAll('#cropmap-overlay .z'); if(z.length) z[z.length-1].scrollIntoView({block:'center'}); }catch(e){} },
     getTarget:function(){ var z=document.querySelectorAll('#cropmap-overlay .z'); return z.length?z[z.length-1]:null; },
     leave:function(){ try{ closeCropMap(); }catch(e){} },
+    btn:'Next →' },
+
+  { num:true, part:'plant', title:'The days are a guide',
+    text:'The app says things like <b>&ldquo;our guide says ready in 3 days&rdquo;</b>. That is only a guess from guides and past seasons. <b>You know the farm better.</b> The heat, a cool week or a slow tray can change it. Tap a tray that is gold (ready) and you will see <b>Not ready in your eyes?</b>: choose <b>2 days</b>, <b>4 days</b> or <b>a week</b>, and say why if you like. The app stops calling it ready until then and keeps your reason. You can always harvest sooner or later, the app never stops you. Every harvest also keeps how old the plants were, so over time <b>your</b> days will replace the guide&rsquo;s.',
+    prepare:function(){ try{ closeUnitDetail(); }catch(e){} _tMapZone('gravel'); },
+    enter:function(){ try{ closeUnitDetail(); }catch(e){} },
     btn:'Next →' },
 
   { num:true, part:'plant', title:'Quick check', quiz:{
