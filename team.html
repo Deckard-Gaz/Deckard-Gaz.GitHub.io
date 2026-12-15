@@ -832,7 +832,7 @@ body{
 
 <script>
 (function(){
-  var BUILD='20260808-329';
+  var BUILD='20260808-330';
   var stored=localStorage.getItem('dap_build_v');
   if(stored && stored!==BUILD){ localStorage.setItem('dap_build_v',BUILD); location.reload(true); return; }
   localStorage.setItem('dap_build_v',BUILD);
@@ -17908,6 +17908,17 @@ const _TUT_STEPS = [
         {t:'Leave it and fill it in again later', why:'No — never fill a form in twice. Tap Submit; it\'s saved and sends later.'}
       ] } },
 
+  // b330 (Bruce, 15 Dec: add the fish-weighing and siphon-timing steps to the lessons). Facts are from the app's own tasks (t04, t05, t17, t27) and Kobo forms.
+  { num:true, title:'Timing the siphons',
+    text:'Each gravel row has a siphon that floods and drains by itself. The <b>Daily Rounds form</b> asks for the <b>siphon times</b>: how many <b>minutes</b> one full flood-and-drain takes, row by row. The aim is <b>15 to 18 minutes</b> for every row. A row outside that? Write the number down anyway, then report it: <b>Fix It</b>, then <b>Equipment</b>, then <b>Siphon problem</b>.',
+    prepare:function(){ _tGo('morning-data'); },
+    btn:'Next →' },
+
+  { num:true, title:'Weighing the fish',
+    text:'<b>Every Friday</b> the Weekly Summary form asks you to weigh <b>one cage</b> of fish, a different cage each week: weigh about <b>10 fish</b> from that cage and write down the <b>average</b>. <b>Once a month</b> do it for every cage, then open a daily <b>feed</b> job and tap <b>Feed calculator</b>: it works out how much to feed from the new weights. The very first weigh of every cage is on Starting day, on the fish page.',
+    prepare:function(){ _tGo('morning-data'); },
+    btn:'Next →' },
+
   { num:'Step 11 of 16', title:'Straight on to the to-do list',
     text:'Form 2 (the water test) works exactly the same — the tour did it for you. All the numbers are in, so the same green box shows up: tap <b>Next: 3. Morning to-do list</b>. Everything you found on the walk is waiting there.',
     prepare:function(){ _tGo('morning-data'); },
@@ -18084,7 +18095,7 @@ const _TUT_SECTIONS = {
 // (again and again, months later too). Ground crew: every lesson 3 times in the first week.
 const LESSONS=[
   {n:1, key:'daily',   label:'The morning round',          mins:5, icon:'ti-sun',            what:'Where the app starts, your name, the walkthrough, reporting a problem, finishing one part before the next'},
-  {n:2, key:'data',    label:'Writing down the numbers',   mins:5, icon:'ti-chart-bar',      what:'The forms: thermometers, feed, siphons, the water test — and what to do with no signal'},
+  {n:2, key:'data',    label:'Writing down the numbers',   mins:6, icon:'ti-chart-bar',      what:'The forms: thermometers, feed, siphons, the water test — timing the siphons, weighing the fish, and what to do with no signal'},
   {n:3, key:'todo',    label:'The to-do list & Fix It',    mins:8, icon:'ti-tool',           what:'A problem becomes a job; Fix It finds the cause; closing the job; finishing the list — and what Done means; a job that isn\'t on any list'},
   {n:4, key:'harvest', label:'Harvest & sell',             mins:5, icon:'ti-basket',         what:'Record a harvest, who bought it, the price — and find it again later'},
   {n:5, key:'spray',   label:'Spraying safely',            mins:10, icon:'ti-spray',          what:'From the to-do list into Fix It: friend or pest, what is it, try these first, the right product, safety, how to spray, which rows, the days to wait'},
