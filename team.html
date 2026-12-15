@@ -832,7 +832,7 @@ body{
 
 <script>
 (function(){
-  var BUILD='20260808-327';
+  var BUILD='20260808-328';
   var stored=localStorage.getItem('dap_build_v');
   if(stored && stored!==BUILD){ localStorage.setItem('dap_build_v',BUILD); location.reload(true); return; }
   localStorage.setItem('dap_build_v',BUILD);
@@ -14287,9 +14287,14 @@ const START_KEY='dap_start_v1', SD_DRAFT_KEY='dap_startday_draft';
 const SD_SIZES=[['new','Just planted'],['half','Half grown'],['ready','Ready to pick'],['unknown','I don\'t know']];
 var SD=null;
 function getStart(){ try{ var o=JSON.parse(localStorage.getItem(START_KEY)||'null'); return (o&&o.date)?o:null; }catch(e){ return null; } }
-function _sdStops(){ var a=[]; ['gravel','dwc','wicking'].forEach(function(z){ var L=FARM_LAYOUT[z]; for(var g=1;g<=L.groups;g++) a.push({zone:z,group:g}); }); return a; }
+// b328 (Bruce, 15 Dec: "yes two stops"): the two wicking beds are two STOPS (Wicking bed 1 = sections 1-4, Wicking bed 2 = sections 5-8), 12 stops in all.
+function _sdStops(){ var a=[]; ['gravel','dwc','wicking'].forEach(function(z){ var L=FARM_LAYOUT[z];
+  if(z==='wicking'){ for(var b=1;b<=2;b++){ var sl=[]; for(var s=(b-1)*4+1;s<=b*4;s++) sl.push(s); a.push({zone:z,group:1,bed:b,slots:sl}); } return; }
+  for(var g=1;g<=L.groups;g++) a.push({zone:z,group:g}); }); return a; }
+function _sdSlots(st){ if(st.slots) return st.slots; var L=FARM_LAYOUT[st.zone], a=[]; for(var s=1;s<=L.per;s++) a.push(s); return a; }
+function _sdTitle(st){ return st.zone==='wicking'?('Wicking bed '+st.bed):_seedWhere(st.zone,st.group); }
 function _sdNoun(z,n){ var w=(z==='gravel'?'barrel':(z==='dwc'?'tray':'section')); return n===1?w:(w+'s'); }
-function _sdKey(st){ return st.zone+':'+st.group; }
+function _sdKey(st){ return st.zone+':'+st.group+(st.bed?(':b'+st.bed):''); }
 function _sdSave(){ try{ localStorage.setItem(SD_DRAFT_KEY,JSON.stringify(SD)); }catch(e){} }
 function _sdLoad(){ try{ var o=JSON.parse(localStorage.getItem(SD_DRAFT_KEY)||'null'); if(o&&o.ans&&typeof o.i==='number') return o; }catch(e){} return null; }
 function _sdNewCur(){ return {crop:'',other:'',size:'',hv:'',sp:'',spProd:[],spAgo:'',fill:'',bug:'',bugs:[],bugN:'',off:[]}; }
@@ -14315,7 +14320,7 @@ function _sdRange(a){ a=a.slice().sort(function(x,y){ return x-y; }); var out=[]
   while(i<a.length){ var j=i; while(j+1<a.length && a[j+1]===a[j]+1) j++; out.push(j>i?(a[i]+'–'+a[j]):String(a[i])); i=j+1; }
   return out.length<2?(out[0]||''):(out.slice(0,-1).join(', ')+' and '+out[out.length-1]); }
 function _sdLeft(st){ var L=FARM_LAYOUT[st.zone], used={}, out=[]; (SD.ans[_sdKey(st)]||[]).forEach(function(gp){ gp.slots.forEach(function(s){ used[s]=1; }); });
-  for(var s=1;s<=L.per;s++){ if(!used[s]) out.push(s); } return out; }
+  _sdSlots(st).forEach(function(s){ if(!used[s]) out.push(s); }); return out; }
 function _sdCrops(st){ var base=(st.zone==='wicking')?[]:(groupCrops(st.zone,st.group)||[]).slice();
   var more=(st.zone==='dwc')?['smile','multigreen','commander','elise','basil','mint','parsley']:(st.zone==='gravel'?['starchilli','yolo','basil','mint','Marigold']:['carrot','beetroot','springonion','radish']);
   more.forEach(function(c){ if(base.indexOf(c)<0) base.push(c); }); return base; }
@@ -14340,9 +14345,9 @@ function _sdStopHtml(){
   var stops=_sdStops(), st=stops[SD.i], L=FARM_LAYOUT[st.zone], left=_sdLeft(st), c=SD.cur, done=SD.ans[_sdKey(st)]||[], nounN=_sdNoun(st.zone,2), noun1=_sdNoun(st.zone,1);
   var sel=left.filter(function(s){ return c.off.indexOf(s)<0; });
   var h=_sdHead('Starting day &middot; stop '+(SD.i+1)+' of '+stops.length);
-  h+='<div style="font-size:26px;font-weight:900;color:#1c3c1c;margin-bottom:4px">'+(st.zone==='wicking'?'Wicking beds':_seedWhere(st.zone,st.group))+'</div>';
-  h+='<div style="font-size:14px;color:#475569;line-height:1.5;margin-bottom:14px">Go and stand there. Tell the app what is in it <b>right now</b>. It has '+L.per+' '+nounN+'.'
-    +(st.zone==='wicking'?' <b>Bed 1 is sections 1&ndash;4. Bed 2 is sections 5&ndash;8.</b> A bed can hold up to four crops, or just one. If a bed has one crop, pick all four of its sections.':'')+'</div>';
+  h+='<div style="font-size:26px;font-weight:900;color:#1c3c1c;margin-bottom:4px">'+_sdTitle(st)+'</div>';
+  h+='<div style="font-size:14px;color:#475569;line-height:1.5;margin-bottom:14px">Go and stand there. Tell the app what is in it <b>right now</b>. It has '+_sdSlots(st).length+' '+nounN+'.'
+    +(st.zone==='wicking'?' <b>This bed can hold up to four crops, or just one.</b> If it has one crop, leave all four sections on. If it has different crops, answer for the first crop, tap off the sections that are different, and save. Then do the next crop.':'')+'</div>';
   if(st.zone==='gravel'){ var cm=(SD.comp&&SD.comp[_sdKey(st)])||[];
     h+='<div style="background:#fff;border:1px solid #d9e2d0;border-radius:12px;padding:10px 12px;margin-bottom:14px"><div style="font-size:14px;font-weight:800;color:#1c1c1c;margin-bottom:6px">Any plants growing alongside the crop in this row, like marigolds?</div><div>'
       +_sdChip('Marigold',cm.indexOf('Marigold')>=0,'_sdCompTog(\'Marigold\')')+_sdChip('Something else',cm.indexOf('__other')>=0,'_sdCompTog(\'__other\')')+'</div>'
@@ -14384,10 +14389,10 @@ function _sdStopHtml(){
       left.forEach(function(s){ if(st.zone==='wicking' && _wkBed(s)!==_lastBed){ _lastBed=_wkBed(s); h+='<div style="font-size:12.5px;font-weight:800;color:#8B6914;margin:4px 0 6px">Wicking bed '+_lastBed+'</div>'; }
         h+=_sdChip(String(s),c.off.indexOf(s)<0,'_sdTog('+s+')',true); }); h+='</div>'; }
     if(SD.err) h+='<div style="background:#fde2e0;border:1px solid #e39a94;border-radius:9px;padding:9px 11px;font-size:14px;color:#7f1d1d;margin-top:8px">'+SD.err+'</div>';
-    if(c.crop) h+='<button onclick="_sdAdd()" style="width:100%;background:#1B5E20;color:#fff;border:none;border-radius:11px;padding:15px;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px">Save '+(sel.length===left.length&&!done.length?('all '+L.per+' '+nounN):(sel.length+' '+_sdNoun(st.zone,sel.length)))+'</button>';
+    if(c.crop) h+='<button onclick="_sdAdd()" style="width:100%;background:#1B5E20;color:#fff;border:none;border-radius:11px;padding:15px;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px">Save '+(sel.length===left.length&&!done.length?('all '+_sdSlots(st).length+' '+nounN):(sel.length+' '+_sdNoun(st.zone,sel.length)))+'</button>';
     h+='</div>';
   } else {
-    h+='<div style="background:#e6f2ea;border:1px solid #9fcdb0;border-radius:12px;padding:14px;font-size:15.5px;font-weight:700;color:#14532d">All '+L.per+' '+nounN+' are entered. Go to the next stop.</div>';
+    h+='<div style="background:#e6f2ea;border:1px solid #9fcdb0;border-radius:12px;padding:14px;font-size:15.5px;font-weight:700;color:#14532d">All '+_sdSlots(st).length+' '+nounN+' are entered. Go to the next stop.</div>';
   }
   h+='<div style="display:flex;gap:10px;margin-top:16px">'
     +(SD.i>0?'<button onclick="_sdGo(-1)" style="flex:1;border:2px solid #cbd5c0;background:#fff;border-radius:11px;padding:14px;font-size:15px;font-weight:800;color:#1c3c1c;cursor:pointer">&larr; Back</button>':'')
@@ -14423,13 +14428,13 @@ function _sdJump(i){ SD.sum=false; SD.pg=''; SD.i=i; SD.cur=_sdNewCur(); SD.err=
 function _sdCount(){ var planted=0, empty=0, missing=[]; _sdStops().forEach(function(st,i){ (SD.ans[_sdKey(st)]||[]).forEach(function(gp){ if(gp.crop) planted+=gp.slots.length; else empty+=gp.slots.length; });
     if(_sdLeft(st).length) missing.push(i); }); return {planted:planted,empty:empty,missing:missing}; }
 function _sdEmptyTxt(){ var out=[]; _sdStops().forEach(function(st){ var e=[]; (SD.ans[_sdKey(st)]||[]).forEach(function(gp){ if(!gp.crop) e=e.concat(gp.slots); });
-    if(e.length) out.push(_seedWhere(st.zone,st.group)+': '+_sdNoun(st.zone,e.length)+' '+_sdRange(e)); }); return out; }
+    if(e.length) out.push(_sdTitle(st)+': '+_sdNoun(st.zone,e.length)+' '+_sdRange(e)); }); return out; }
 function _sdSumHtml(){
   var stops=_sdStops(), ct=_sdCount(), h=_sdHead('Starting day &middot; the whole farm');
   h+='<div style="font-size:24px;font-weight:900;color:#1c3c1c;margin-bottom:10px">Is this what is in the farm today?</div>';
   if(SD.err) h+='<div style="background:#fde2e0;border:1px solid #e39a94;border-radius:11px;padding:12px;font-size:14.5px;color:#7f1d1d;font-weight:700;margin-bottom:10px">'+SD.err+'</div>';
   stops.forEach(function(st,i){ var a=SD.ans[_sdKey(st)]||[], left=_sdLeft(st);
-    h+='<div onclick="_sdJump('+i+')" style="background:#fff;border:1px solid '+(left.length?'#e39a94':'#d9e2d0')+';border-radius:11px;padding:10px 12px;margin-bottom:8px;cursor:pointer"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:#1c3c1c"><span>'+_seedWhere(st.zone,st.group)+'</span><span style="font-size:12.5px;color:#8B6914">Change</span></div>';
+    h+='<div onclick="_sdJump('+i+')" style="background:#fff;border:1px solid '+(left.length?'#e39a94':'#d9e2d0')+';border-radius:11px;padding:10px 12px;margin-bottom:8px;cursor:pointer"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:#1c3c1c"><span>'+_sdTitle(st)+'</span><span style="font-size:12.5px;color:#8B6914">Change</span></div>';
     a.forEach(function(gp){ h+='<div style="font-size:14px;color:#1c1c1c;margin-top:3px">'+_sdGroupTxt(st,gp)+'</div>'; });
     if(_sdCompTxt(st)) h+='<div style="font-size:14px;color:#1c1c1c;margin-top:3px">Alongside the crop: <b>'+_esc(_sdCompTxt(st))+'</b></div>';
     if(left.length) h+='<div style="font-size:14px;color:#b91c1c;font-weight:700;margin-top:3px">Not entered yet: '+_sdNoun(st.zone,left.length)+' '+_sdRange(left)+'. Tap here.</div>';
@@ -14551,7 +14556,7 @@ function _sdApplyExtras(who){
   var w=getWater(), any=false; SD_WATER.forEach(function(x){ var n=_sdWaterNum(x[0]); if(n!==null){ w[x[0]]=n; any=true; } });
   if(any) saveWater(w); }
 // b318: bugs/sickness told on Starting day go into the observation log, so the map's bug icon (amber/red) shows them like any sighting
-function _sdLogBugs(st,gp){ if(!gp.crop || gp.bug!=='yes') return; var where=_seedWhere(st.zone,st.group), n=Number(gp.bugN)||1;
+function _sdLogBugs(st,gp){ if(!gp.crop || gp.bug!=='yes') return; var where=_sdTitle(st), n=Number(gp.bugN)||1;
   _sdBugList(gp).forEach(function(id){ var nm=_sdBugName(id);
     logEntry('observe','Observed: '+where+' — '+nm+' (Starting day)',{tid:'startday',category:'plant',location:where,severity:Math.min(4,n),pest:(id==='notsure'?'':id),count:n,note:'Told on Starting day: '+nm+', '+((SD_BUGN.filter(function(x){ return x[0]===gp.bugN; })[0]||[])[1]||'').toLowerCase(),check:'Starting day'}); }); }
 // companion plants per gravel row (marigolds etc.) — kept in the start record; shown beside the row's crop
@@ -18910,7 +18915,7 @@ function _tSdFresh(){ try{ SD={i:0,ans:{},cur:_sdNewCur(),sum:false,sure:false,e
 function _tSdEnsure(){ try{ if(!SD||!_tShown('startday-overlay')){ if(!SD) SD={i:0,ans:{},cur:_sdNewCur(),sum:false,sure:false,err:''}; _sdRender(); } }catch(e){} }
 function _tSdRow1(){ try{ _tSdEnsure(); SD.i=0; SD.sum=false; SD.cur={crop:'starchilli',other:'',size:'half',hv:'wk',sp:'no',spProd:[],spAgo:'',fill:'',bug:'no',bugs:[],bugN:'',off:[]}; _sdRender(); }catch(e){} }
 function _tSdFillRest(){ try{ _tSdEnsure(); _sdStops().forEach(function(st){ var k=_sdKey(st); if((SD.ans[k]||[]).length) return;
-    var L=FARM_LAYOUT[st.zone], sl=[]; for(var s=1;s<=L.per;s++) sl.push(s); SD.ans[k]=[{crop:(groupCrops(st.zone,st.group)||[])[0]||'carrot',size:'half',hv:'unknown',sp:'unknown',spProd:[],spAgo:'',fill:(st.zone==='gravel'?'':'full'),bug:'no',bugs:[],bugN:'',slots:sl}]; });
+    var sl=_sdSlots(st).slice(); SD.ans[k]=[{crop:(groupCrops(st.zone,st.group)||[])[0]||'carrot',size:'half',hv:'unknown',sp:'unknown',spProd:[],spAgo:'',fill:(st.zone==='gravel'?'':'full'),bug:'no',bugs:[],bugN:'',slots:sl}]; });
     SD.sum=true; SD.sure=false; _sdRender(); }catch(e){} }
 function _tSdBtn(sel){ return _tq('#startday-overlay '+sel); }
 // a made-up farm for the "plan: what is missing" lesson step (the lesson sandbox restores every dap_* key when it ends)
@@ -19003,7 +19008,7 @@ _TUT_SECTIONS.start={ label:'Starting day & planting jobs', icon:'ti-flag',
     done:function(){ return !!(SD && SD.ans && SD.ans['gravel:1'] && SD.ans['gravel:1'].length); } },
 
   { num:true, part:'start', title:'The next stop',
-    text:'Row 1 is done. This big button takes you to the next stop. There are <b>11 stops</b>: 6 gravel rows, 4 DWC beds and the wicking beds. After them come three more pages: <b>the seedling house</b> (seeds and seedlings already sown), <b>the fish</b> (count and weight in each of the 8 cages) and <b>the fish system</b> (when each job was last done, and your latest water readings). You can come back to any stop. <b>Close — it is saved</b> (top right) lets you stop and carry on later.',
+    text:'Row 1 is done. This big button takes you to the next stop. There are <b>12 stops</b>: 6 gravel rows, 4 DWC beds and the 2 wicking beds. After them come three more pages: <b>the seedling house</b> (seeds and seedlings already sown), <b>the fish</b> (count and weight in each of the 8 cages) and <b>the fish system</b> (when each job was last done, and your latest water readings). You can come back to any stop. <b>Close — it is saved</b> (top right) lets you stop and carry on later.',
     prepare:function(){ try{ _tSdRow1(); _sdAdd(); }catch(e){} },
     enter:function(){ try{ _tSdEnsure(); if(SD.sum){ SD.sum=false; SD.i=0; _sdRender(); } }catch(e){} },
     getTarget:function(){ return _tSdBtn('button[onclick="_sdGo(1)"]'); },
