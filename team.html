@@ -832,7 +832,7 @@ body{
 
 <script>
 (function(){
-  var BUILD='20260808-330';
+  var BUILD='20260808-331';
   var stored=localStorage.getItem('dap_build_v');
   if(stored && stored!==BUILD){ localStorage.setItem('dap_build_v',BUILD); location.reload(true); return; }
   localStorage.setItem('dap_build_v',BUILD);
@@ -5362,7 +5362,7 @@ window.SYNC_CFG = {
         <div style="background:#1d3a1e;border-radius:10px;padding:11px 14px;margin:10px 0 4px">
           <div style="font-size:11px;font-weight:800;color:#86efac;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px">Step 1 — Install Agrio (once only)</div>
           <div style="font-size:13px;color:#d1fae5;line-height:1.6">
-            <strong style="color:#fff">iPhone:</strong> Open the App Store → search <em>Agrio</em> → install the green leaf icon app (by Agrio Ltd).<br>
+            <strong style="color:#fff">iPhone:</strong> Open the App Store → search <em>Agrio</em> → install the green leaf icon app (the maker is listed as Saillog).<br>
             <strong style="color:#fff">Android:</strong> Open the Play Store → search <em>Agrio</em> → install the same app.<br>
             It is free. No payment needed. You can create an account with an email address or skip and use it as a guest.
           </div>
@@ -14445,6 +14445,11 @@ function _sdSumHtml(){
     h+='</div>'; });
   h+='<div style="font-size:15px;font-weight:800;color:#1c1c1c;margin:12px 0 6px">'+ct.planted+' planted &middot; '+ct.empty+' empty</div>';
   h+=_sdExtrasSum();
+  // b331 (Bruce, 15 Dec: "agrio should be part of the start up"): a reminder to install the free photo app before the first spray. Not needed to start.
+  h+='<div style="background:#fff8e1;border:1px solid #e0b84a;border-radius:11px;padding:10px 12px;margin-bottom:8px"><div style="font-size:15px;font-weight:800;color:#8B6914">Also set up on this iPad: Agrio</div>'
+    +'<div style="font-size:14px;margin-top:3px;line-height:1.45"><b>Agrio</b> is a free photo app that gives a pest or disease its name. Install it from the App Store before your first spray. You only need the <b>name</b> it gives, not its advice.</div>'
+    +'<button onclick="closeStartDay();openManual(\'help-agrio\')" style="margin-top:7px;border:2px solid #8B6914;background:#fff;color:#8B6914;border-radius:9px;padding:9px 12px;font-size:14px;font-weight:800;cursor:pointer">How to install and use it</button>'
+    +'<div style="font-size:12.5px;color:#6b7280;margin-top:5px">You do not need it to press Start. Your answers are kept.</div></div>';
   var em=_sdEmptyTxt();
   if(em.length && !ct.missing.length){ var msg='Starting day at the farm. These spots are empty. What should go in them?\n'+em.join('\n');
     h+='<a href="https://wa.me/18609770334?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;border:2px solid #1B5E20;background:#fff;color:#1B5E20;border-radius:11px;padding:13px;font-size:15px;font-weight:800;margin-bottom:10px">Ask Bruce what goes in the empty spots (WhatsApp)</a>'; }
@@ -19030,7 +19035,7 @@ _TUT_SECTIONS.start={ label:'Starting day & planting jobs', icon:'ti-flag',
     btn:'Next →' },
 
   { num:true, part:'start', title:'The whole farm',
-    text:'After the last stop you see the whole farm on one page. (The lesson fills in the other stops for you.) Tap any stop to change it. Anything empty is listed, and a button messages Bruce to ask what should go in the empty spots.',
+    text:'After the last stop you see the whole farm on one page. (The lesson fills in the other stops for you.) Tap any stop to change it. Anything empty is listed, and a button messages Bruce to ask what should go in the empty spots. Below that is a reminder to install <b>Agrio</b>, a free photo app that names a pest, on the iPad before your first spray.',
     prepare:function(){ _tSdFillRest(); },
     enter:function(){ _tSdFillRest(); },
     getTarget:function(){ return _tSdBtn('[onclick="_sdJump(0)"]'); },
