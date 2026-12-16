@@ -832,7 +832,7 @@ body{
 
 <script>
 (function(){
-  var BUILD='20260808-333';
+  var BUILD='20260808-334';
   var stored=localStorage.getItem('dap_build_v');
   if(stored && stored!==BUILD){ localStorage.setItem('dap_build_v',BUILD); location.reload(true); return; }
   localStorage.setItem('dap_build_v',BUILD);
@@ -13841,6 +13841,7 @@ function unitSignal(zone,group,slot){
   if(ov && ov.kind==='harvest') return {level:6,kind:'harvest-now',cls:'rd',icon:'ti-basket',label:'HARVEST NOW'+(ov.reason?' — '+ov.reason:'')};
   if(pest.level==='red') return {level:5,kind:'pest',cls:'rd',icon:'ti-bug',label:'pest: '+_pestNames+(pest.actFast?' — act now':' — growing')+(pest.virusWatch?' · watch for virus signs (no cure)':'')};
   var age=st.age, crop=u.crop, lc=CULTIVAR_LIFE[crop]||{}, hd=_harvestOpenDay(crop);
+  if(st.waiting) hd=0;   // b334: the crew said "not yet" → Farm status must not call it ready, due or overdue either
   // SINGLE spray source: per-unit u.spray (recorded via the "I need to Spray"
   // shortcut, down to the tray). The old group-level dap_spray_v1 path is retired.
   var sprayLvl=0, sprayLbl='';
