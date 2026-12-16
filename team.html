@@ -832,7 +832,7 @@ body{
 
 <script>
 (function(){
-  var BUILD='20260808-334';
+  var BUILD='20260808-335';
   var stored=localStorage.getItem('dap_build_v');
   if(stored && stored!==BUILD){ localStorage.setItem('dap_build_v',BUILD); location.reload(true); return; }
   localStorage.setItem('dap_build_v',BUILD);
@@ -5233,15 +5233,15 @@ window.SYNC_CFG = {
     <div class="fix-item">
       <div class="fix-q" onclick="toggleFixItem(this)">What do the colours mean? <span class="fix-arr">▶</span></div>
       <div class="fix-ans">
-        <p>Every barrel and tray is coloured by its status. The key is shown right on the screen:</p>
+        <p>Every barrel and tray shows <b>what to do</b>. The key is right on the screen:</p>
         <ul>
-          <li><strong>Green</strong> — growing well.</li>
-          <li><strong>Gold / amber</strong> — ready to harvest, or a pick-and-come crop that is due for a cut.</li>
-          <li><strong>Purple</strong> — under spray (inside its don&rsquo;t-sell window). A whole row being sprayed turns the whole row purple.</li>
-          <li><strong>Red, with a ⚠ warning triangle</strong> — needs attention now (overdue, heat/bolt risk, or a &ldquo;harvest now&rdquo; call). Red is the one to act on.</li>
-          <li><strong>Grey</strong> — empty, nothing planted.</li>
+          <li><strong>Yellow stripes</strong> — pick it. A tray that is late to pick stays yellow stripes.</li>
+          <li><strong>Plain green</strong> — nothing to do.</li>
+          <li><strong>Dashed outline</strong> — empty: plant it.</li>
+          <li><strong>Purple with dots</strong> — sprayed: wait, do not sell it yet. A whole row being sprayed turns the whole row purple.</li>
+          <li><strong>Red with !</strong> — something is wrong (pests taking hold). Act on it.</li>
         </ul>
-        <p>Only red carries the ⚠ triangle. Everything else you read by its colour.</p>
+        <p>Two small marks can sit on top: a <strong>sun</strong> means it is hot for that plant, so watch it; a <strong>bug</strong> means watch for pests.</p>
       </div>
     </div>
     <div class="fix-item">
@@ -12857,7 +12857,6 @@ function _mapBadges(st){
 // DWC beds are vertical belts (#1 newest top → #12 oldest bottom via groupRanked).
 var mapZone=null;
 function _shortCrop(id){ if(!id) return 'Empty'; var n=(CULTIVAR_CLOCKS[id]||{}).name; if(n) return n.split(/[ (]/)[0]; if(typeof CROP_DISPLAY!=='undefined' && CROP_DISPLAY[id]) return CROP_DISPLAY[id]; return _cleanName(id.charAt(0).toUpperCase()+id.slice(1)); }
-function _uColorClass(st){ if(!st||st.state==='empty') return 'em'; if(st.heat) return 'rd'; if(st.state==='ready') return 'gd'; return 'g'; }
 function _heatChip(){ var h=isHotNow(); return '<div class="chip" style="background:'+(h?'#fde8d5':'#eef5ec')+';border:1px solid '+(h?'#f0b483':'#bcd8bf')+';color:'+(h?'#92400e':'#3b6d11')+'"><i class="ti ti-temperature" style="font-size:12px"></i>'+(h?'Hot':'Normal')+'</div>'; }
 // Stage 5: per-device depth. Crew = Simple (clean status map, no analytics);
 // management = Detailed (tray numbers, attention strips, full detail sheet).
@@ -12872,14 +12871,14 @@ function _mapTog(){ var f=mapFull();
   return '<div class="seg" role="tablist">'
     +'<div class="segbtn'+(!f?' on':'')+'" onclick="setMapFull(0)">Simple</div>'
     +'<div class="segbtn'+(f?' on':'')+'" onclick="setMapFull(1)">Detailed</div></div>'; }
-function _mapStyle(){ return '<style>#cropmap-overlay *{box-sizing:border-box}.mbar{position:sticky;top:0;background:#f5f0e8;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #dcd6c8}.mback{display:flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #d9d9d0;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:800;color:#1a3d1b;cursor:pointer;-webkit-tap-highlight-color:transparent;flex-shrink:0}.mtitle{flex:1;min-width:0;font-size:15px;font-weight:800;color:#1C3A2A}.mctrl{display:flex;align-items:center;gap:8px;flex-shrink:0}@media(max-width:480px){.mbar{flex-wrap:wrap}.mctrl{flex-basis:100%;justify-content:flex-end;margin-top:2px}}.mtog{border:1px solid #d9d9d0;background:#fff;border-radius:14px;padding:3px 9px;font-size:10px;font-weight:800;color:#1a3d1b;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}.chip{display:flex;align-items:center;gap:4px;border-radius:14px;padding:3px 9px;font-size:10px;font-weight:800}.mbody{padding:12px 12px 44px;max-width:760px;margin:0 auto}.mbody.wide{max-width:none;padding-left:16px;padding-right:16px}.wide .col{gap:5px}.wide .gh{font-size:11px;margin-bottom:5px}.wide .pbtn{font-size:11px;padding:8px 4px;margin-bottom:5px}.cropbtn{display:flex;align-items:center;justify-content:center;gap:4px;background:#eafaf0;border:1.5px solid #86efac;border-radius:8px;padding:9px 4px;margin-bottom:5px;color:#166534;font-size:12px;font-weight:800;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.15;overflow-wrap:anywhere;min-width:0}.cropbtn:active{background:#d6f3e0}@media(max-width:480px){.wide .cropbtn{font-size:10px;padding:8px 2px;gap:2px}.wide .gh{font-size:10px}}.seg{display:flex;border:1.5px solid #cfd8cf;border-radius:9px;overflow:hidden;background:#fff;flex-shrink:0}.segbtn{padding:7px 12px;font-size:11px;font-weight:800;color:#9aa39a;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}.segbtn.on{background:#1B5E20;color:#fff}.segbtn+.segbtn{border-left:1.5px solid #cfd8cf}.z{background:#fff;border:1.5px solid #dcd6c8;border-radius:11px;padding:8px;margin-bottom:7px}.zh{font-size:8.5px;font-weight:800;color:#8a8f80;text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;margin-bottom:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}.flow{text-align:center;font-size:8px;font-weight:800;letter-spacing:.1em;color:#8a8f80;text-transform:uppercase;margin:3px 0}.col{display:flex;flex-direction:column;gap:2px}.gh{font-size:7.5px;font-weight:800;text-align:center;color:#1c2b1c;margin-bottom:2px}.b{height:11px;border-radius:50%;border:1px solid #ccc}.bL{min-height:44px;border-radius:40px;border:2px solid #ccc;display:flex;align-items:center;justify-content:center}.t{height:12px;border-radius:2px;border:1px solid #ccc;font-size:6.5px;font-weight:800;display:flex;align-items:center;justify-content:center}.tL{min-height:44px;border-radius:6px;border:2px solid #ccc;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}.g{background:#12b23f;border-color:#0b8a2f;color:#fff}.gd{background:#ffb300;border-color:#d98e00;color:#3d2c00}.rd{background:#f31b1b;border-color:#c40e0e;color:#fff}.sp{background:#8b2fe0;border-color:#6d1fc0;color:#fff}.em{background:#e9ebe6;border:1px dashed #c3c8bd;color:#8f968c}.pbtn{font-size:8px;font-weight:800;text-align:center;color:#1B5E20;background:#eafaf0;border:1px solid #86efac;border-radius:4px;padding:3px 2px;margin-bottom:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}.fbox{background:#2d5a2e;border-radius:5px;padding:5px;text-align:center;color:#c8a84b;font-size:8px;font-weight:800}.fboxt{cursor:pointer;-webkit-tap-highlight-color:transparent}.fboxt:active{background:#255025}.wide .fboxt{padding:12px 6px;font-size:12px}.tank{background:#1a3d1b;border-radius:24px 5px 5px 24px;padding:8px 10px 8px 18px;display:flex;flex-direction:column;justify-content:center}.zcard{cursor:pointer;-webkit-tap-highlight-color:transparent}.zcard:active{transform:scale(.992)}.zttl{font-size:15px;font-weight:800;color:#1C3A2A}.zsub{font-size:10px;color:#8a8f80;font-weight:700;margin-top:1px}.zopen{display:inline-flex;align-items:center;gap:5px;background:#1B5E20;color:#fff;font-size:12px;font-weight:800;border-radius:9px;padding:8px 14px;white-space:nowrap;flex-shrink:0}.prbtn{display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid #d9d9d0;border-radius:9px;padding:8px 11px;font-size:15px;color:#1a3d1b;cursor:pointer;-webkit-tap-highlight-color:transparent;flex-shrink:0}@media print{@page{margin:12mm}body.dap-printmap>*:not(#cropmap-overlay){display:none!important}body.dap-printmap #cropmap-overlay{position:static!important;overflow:visible!important;height:auto!important;background:#fff!important}#cropmap-overlay .mback,#cropmap-overlay .mctrl,#cropmap-overlay .zopen,#cropmap-overlay .prbtn{display:none!important}#cropmap-overlay .mbar{position:static!important;border-bottom:2px solid #1C3A2A}#cropmap-overlay .z,#cropmap-overlay .rbig,#cropmap-overlay .cropbtn{break-inside:avoid}}</style>'; }
+function _mapStyle(){ return '<style>#cropmap-overlay *{box-sizing:border-box}.mbar{position:sticky;top:0;background:#f5f0e8;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #dcd6c8}.mback{display:flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #d9d9d0;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:800;color:#1a3d1b;cursor:pointer;-webkit-tap-highlight-color:transparent;flex-shrink:0}.mtitle{flex:1;min-width:0;font-size:15px;font-weight:800;color:#1C3A2A}.mctrl{display:flex;align-items:center;gap:8px;flex-shrink:0}@media(max-width:480px){.mbar{flex-wrap:wrap}.mctrl{flex-basis:100%;justify-content:flex-end;margin-top:2px}}.mtog{border:1px solid #d9d9d0;background:#fff;border-radius:14px;padding:3px 9px;font-size:10px;font-weight:800;color:#1a3d1b;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}.chip{display:flex;align-items:center;gap:4px;border-radius:14px;padding:3px 9px;font-size:10px;font-weight:800}.mbody{padding:12px 12px 44px;max-width:760px;margin:0 auto}.mbody.wide{max-width:none;padding-left:16px;padding-right:16px}.wide .col{gap:5px}.wide .gh{font-size:11px;margin-bottom:5px}.wide .pbtn{font-size:11px;padding:8px 4px;margin-bottom:5px}.cropbtn{display:flex;align-items:center;justify-content:center;gap:4px;background:#eafaf0;border:1.5px solid #86efac;border-radius:8px;padding:9px 4px;margin-bottom:5px;color:#166534;font-size:12px;font-weight:800;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.15;overflow-wrap:anywhere;min-width:0}.cropbtn:active{background:#d6f3e0}@media(max-width:480px){.wide .cropbtn{font-size:10px;padding:8px 2px;gap:2px}.wide .gh{font-size:10px}}.seg{display:flex;border:1.5px solid #cfd8cf;border-radius:9px;overflow:hidden;background:#fff;flex-shrink:0}.segbtn{padding:7px 12px;font-size:11px;font-weight:800;color:#9aa39a;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}.segbtn.on{background:#1B5E20;color:#fff}.segbtn+.segbtn{border-left:1.5px solid #cfd8cf}.z{background:#fff;border:1.5px solid #dcd6c8;border-radius:11px;padding:8px;margin-bottom:7px}.zh{font-size:8.5px;font-weight:800;color:#8a8f80;text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;margin-bottom:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}.flow{text-align:center;font-size:8px;font-weight:800;letter-spacing:.1em;color:#8a8f80;text-transform:uppercase;margin:3px 0}.col{display:flex;flex-direction:column;gap:2px}.gh{font-size:7.5px;font-weight:800;text-align:center;color:#1c2b1c;margin-bottom:2px}.b{height:11px;border-radius:50%;border:1px solid #ccc;display:flex;align-items:center;justify-content:center}.bL{min-height:44px;border-radius:40px;border:2px solid #ccc;display:flex;align-items:center;justify-content:center}.t{height:12px;border-radius:2px;border:1px solid #ccc;font-size:6.5px;font-weight:800;display:flex;align-items:center;justify-content:center}.tL{min-height:44px;border-radius:6px;border:2px solid #ccc;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}.g{background:#12b23f;border-color:#0b8a2f;color:#fff}.gd{background:repeating-linear-gradient(45deg,#ffb300 0,#ffb300 6px,#ffe7a0 6px,#ffe7a0 10px);border-color:#d98e00;color:#3d2c00}.rd{background:#f31b1b;border-color:#c40e0e;color:#fff}.sp{background:radial-gradient(circle,#eaddfd 1.7px,transparent 2.3px) 0 0/8px 8px,#7b3fc4;border-color:#5b2a98;color:#fff}.em{background:#fff;border:1.5px dashed #8a8f80;color:#6f766c}.g,.gd,.rd,.sp{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pbtn{font-size:8px;font-weight:800;text-align:center;color:#1B5E20;background:#eafaf0;border:1px solid #86efac;border-radius:4px;padding:3px 2px;margin-bottom:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}.fbox{background:#2d5a2e;border-radius:5px;padding:5px;text-align:center;color:#c8a84b;font-size:8px;font-weight:800}.fboxt{cursor:pointer;-webkit-tap-highlight-color:transparent}.fboxt:active{background:#255025}.wide .fboxt{padding:12px 6px;font-size:12px}.tank{background:#1a3d1b;border-radius:24px 5px 5px 24px;padding:8px 10px 8px 18px;display:flex;flex-direction:column;justify-content:center}.zcard{cursor:pointer;-webkit-tap-highlight-color:transparent}.zcard:active{transform:scale(.992)}.zttl{font-size:15px;font-weight:800;color:#1C3A2A}.zsub{font-size:10px;color:#8a8f80;font-weight:700;margin-top:1px}.zopen{display:inline-flex;align-items:center;gap:5px;background:#1B5E20;color:#fff;font-size:12px;font-weight:800;border-radius:9px;padding:8px 14px;white-space:nowrap;flex-shrink:0}.prbtn{display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid #d9d9d0;border-radius:9px;padding:8px 11px;font-size:15px;color:#1a3d1b;cursor:pointer;-webkit-tap-highlight-color:transparent;flex-shrink:0}@media print{@page{margin:12mm}body.dap-printmap>*:not(#cropmap-overlay){display:none!important}body.dap-printmap #cropmap-overlay{position:static!important;overflow:visible!important;height:auto!important;background:#fff!important}#cropmap-overlay .mback,#cropmap-overlay .mctrl,#cropmap-overlay .zopen,#cropmap-overlay .prbtn{display:none!important}#cropmap-overlay .mbar{position:static!important;border-bottom:2px solid #1C3A2A}#cropmap-overlay .z,#cropmap-overlay .rbig,#cropmap-overlay .cropbtn{break-inside:avoid}}</style>'; }
 function _zHead(title,sub){ return '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px"><div><div class="zttl">'+title+'</div>'+(sub?'<div class="zsub">'+sub+'</div>':'')+'</div><div class="zopen"><i class="ti ti-arrows-diagonal"></i> Open</div></div>'; }
 // Colour key — a status screen needs a legend so the colours read at a glance.
 // Universal (same meanings everywhere): sits under the map, and repeats on each
-// expanded zone. "Needs attention" swatch carries the ⚠ so it teaches both.
+// expanded zone. b335: it says what to DO; the swatches carry the same pattern and marks as the map.
 function _mapLegend(){
-  var items=[['g','Growing',''],['gd','Ready / due to cut',''],['sp','Under spray',''],['rd','Needs attention','<i class="ti ti-alert-triangle" style="font-size:11px;color:#fff"></i>'],['em','Empty','']];
-  return '<div class="z"><div style="font-size:9px;font-weight:800;color:#8a8f80;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px">What the colours mean</div><div style="display:flex;flex-wrap:wrap;gap:9px 18px">'+items.map(function(it){ return '<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#333;font-weight:600"><span class="'+it[0]+'" style="width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">'+it[2]+'</span>'+it[1]+'</div>'; }).join('')+'</div></div>'; }
+  var items=[['gd','Pick it',{}],['g','Nothing to do',{}],['em','Plant',{}],['sp','Sprayed: wait',{}],['rd','Something wrong',{cls:'rd'}],['g','Hot: watch it',{hot:true}],['g','Pests: watch',{bug:true}]];
+  return '<div class="z"><div style="font-size:9px;font-weight:800;color:#8a8f80;text-transform:uppercase;letter-spacing:.05em;margin-bottom:9px">What to do</div><div style="display:flex;flex-wrap:wrap;gap:11px 18px">'+items.map(function(it){ return '<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333;font-weight:700"><span class="'+it[0]+'" style="position:relative;width:24px;height:24px;border-radius:7px;border-width:1.5px;border-style:'+(it[0]==='em'?'dashed':'solid')+';display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">'+_cellMark(it[2],'key')+'</span>'+it[1]+'</div>'; }).join('')+'</div></div>'; }
 function _mbar(title,isOverview){ return '<div class="mbar"><div class="mback" onclick="'+(isOverview?'closeCropMap()':'openCropMap()')+'"><i class="ti ti-arrow-left" style="font-size:16px"></i> '+(isOverview?'Back':'Zones')+'</div><div class="mtitle">'+title+'</div><div class="mctrl"><div class="prbtn" onclick="printFarmStatus()" title="Print this view"><i class="ti ti-printer"></i></div></div></div>'; }
 // Print the current Farm Status view (overview or a zone) — legend + all the crop
 // labels/status at the current Simple/Detailed depth. For a week-at-a-glance pin-up.
@@ -13838,8 +13837,6 @@ function unitSignal(zone,group,slot){
   var pest=unitPestLevel(zone,group);   // pest-pressure score for this row/bed (Elias/audit decision #1)
   var _pestNames=(pest.pests&&pest.pests.filter(Boolean).length)?pest.pests.filter(Boolean).join(', '):'pest';
   var ov=getOverride(zone,group);
-  if(ov && ov.kind==='harvest') return {level:6,kind:'harvest-now',cls:'rd',icon:'ti-basket',label:'HARVEST NOW'+(ov.reason?' — '+ov.reason:'')};
-  if(pest.level==='red') return {level:5,kind:'pest',cls:'rd',icon:'ti-bug',label:'pest: '+_pestNames+(pest.actFast?' — act now':' — growing')+(pest.virusWatch?' · watch for virus signs (no cure)':'')};
   var age=st.age, crop=u.crop, lc=CULTIVAR_LIFE[crop]||{}, hd=_harvestOpenDay(crop);
   if(st.waiting) hd=0;   // b334: the crew said "not yet" → Farm status must not call it ready, due or overdue either
   // SINGLE spray source: per-unit u.spray (recorded via the "I need to Spray"
@@ -13849,19 +13846,33 @@ function unitSignal(zone,group,slot){
     var _cd=Math.floor((new Date(u.spray.clearsOn).getTime()-new Date(TODAY_STR).getTime())/86400000);
     if(_cd>=0){ sprayLvl=3; sprayLbl='under spray'+(u.spray.product?' — '+u.spray.product:''); }
   }
-  if(st.heat) return {level:4,kind:'heat',cls:'rd',icon:'ti-temperature',label:'heat / bolt risk'};
-  if(age!=null && hd && lc.type==='head' && age>=hd+8) return {level:4,kind:'harvest-overdue',cls:'rd',icon:'ti-basket',label:'harvest overdue'};
-  if(sprayLvl===3) return {level:3,kind:'spray',cls:'sp',icon:'ti-spray',label:sprayLbl};
+  // b335 (Bruce, 16 Dec: "not red for sure… a pattern so it says what's needed"): the FILL says what to do
+  // (yellow stripes pick · green nothing · dashed plant · purple dots wait · red something wrong); heat and
+  // pest-watch are small MARKS on top, so they never cover up "ready" or "wait".
+  var hot=!!st.heat, watch=pest.level==='amber', also=hot?' · hot, watch it':'';
+  function sig(o){ o.hot=hot; if(o.bug===undefined) o.bug=watch; return o; }
+  // spray first: whatever else is true, it must not be picked yet
+  if(sprayLvl===3) return sig({level:3,kind:'spray',cls:'sp',icon:'ti-spray',label:sprayLbl+also,bug:watch||pest.level==='red'});
+  if(ov && ov.kind==='harvest') return sig({level:6,kind:'harvest-now',cls:'gd',icon:'ti-basket',label:'HARVEST NOW'+(ov.reason?' — '+ov.reason:'')});
+  if(pest.level==='red') return sig({level:5,kind:'pest',cls:'rd',icon:'ti-bug',label:'pest: '+_pestNames+(pest.actFast?' — act now':' — growing')+(pest.virusWatch?' · watch for virus signs (no cure)':'')});
   if(age!=null && hd){
-    if(lc.type==='cut-come' && age>=hd) return {level:2,kind:'cut',cls:'gd',icon:'ti-scissors',label:'cut due'};
-    if(age>=hd) return {level:2,kind:'ready',cls:'gd',icon:'ti-basket',label:'ready to harvest'};
+    if(lc.type==='head' && age>=hd+8) return sig({level:4,kind:'harvest-overdue',cls:'gd',icon:'ti-basket',label:'harvest overdue — pick it now'+also});
+    if(lc.type==='cut-come' && age>=hd) return sig({level:2,kind:'cut',cls:'gd',icon:'ti-scissors',label:'cut due'+also});
+    if(age>=hd) return sig({level:2,kind:'ready',cls:'gd',icon:'ti-basket',label:'ready to harvest'+also});
   }
-  if(pest.level==='amber') return {level:2,kind:'pest-watch',cls:'gd',icon:'ti-bug',label:'pest — watch: '+_pestNames+(pest.virusWatch?' · virus risk':'')};
-  return {level:1,cls:'g'};
+  if(hot) return sig({level:2,kind:'heat',cls:'g',icon:'ti-temperature',label:'growing — hot, watch it for bolting'});
+  if(watch) return sig({level:2,kind:'pest-watch',cls:'g',icon:'ti-bug',label:'pest — watch: '+_pestNames+(pest.virusWatch?' · virus risk':'')});
+  return sig({level:1,cls:'g'});
 }
-// Only "needs attention" (red) carries a mark — the ⚠ warning triangle. Every
-// other status reads by colour alone (no icons). "Warning, Will Robinson."
-function _cellMark(sig,big){ if(!sig||sig.cls!=='rd') return ''; var sz=big?14:8; return '<i class="ti ti-alert-triangle" style="position:absolute;top:'+(big?2:0)+'px;right:'+(big?3:1)+'px;font-size:'+sz+'px;line-height:1;color:#fff"></i>'; }
+// b335: marks on a cell. Red carries a white "!"; "hot" is a small sun (top right); "watch for pests" a small bug (top left).
+// big: true = a zone page, false = the small overview, 'key' = the legend.
+function _cellMark(sig,big){ if(!sig) return '';
+  var d=big==='key'?13:(big?18:9), f=big==='key'?10:(big?13:7), h='';
+  function badge(side,col,icon,name){ return '<span class="mk mk-'+name+'" style="position:absolute;top:'+(big===true?-3:-2)+'px;'+side+':-2px;width:'+d+'px;height:'+d+'px;border-radius:50%;background:#fff;border:1px solid '+col+';display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1"><i class="ti '+icon+'" style="font-size:'+f+'px;line-height:1;color:'+col+'"></i></span>'; }
+  if(sig.cls==='rd') h+='<b class="mk mk-wrong" style="font-size:'+(big==='key'?14:(big?20:9))+'px;line-height:1;color:#fff;margin-left:2px">!</b>';
+  if(sig.hot) h+=badge('right','#c2410c','ti-sun','hot');
+  if(sig.bug) h+=badge('left','#7c2d12','ti-bug','bug');
+  return h; }
 function _groupLabel(zone,group){ if(zone==='gravel') return 'Row '+group; if(zone==='dwc') return liveGroupName('dwc',group)+' bed'; if(zone==='wicking') return 'Wicking'; return zone; }
 function attentionItems(){
   var out=[], seen={};
@@ -13894,7 +13905,7 @@ function openUnitDetail(zone,group,slot){
   var el=document.getElementById('unit-detail');
   if(!el){ el=document.createElement('div'); el.id='unit-detail'; el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:4200;display:flex;align-items:flex-end;justify-content:center'; el.onclick=function(e){ if(e.target===el) closeUnitDetail(); }; document.body.appendChild(el); }
   var statusTxt=sig.label||(st&&st.state==='growing'?'Growing well':((st&&st.state==='empty')?'Empty — nothing planted here':(st&&st.state)||'Empty'));
-  var statusCol=sig.level>=4?'#b91c1c':(sig.level===3?'#7c3aed':(sig.level===2?'#8a6d1b':(st&&st.state==='growing'?'#166534':'#8a8f80')));
+  var statusCol=sig.cls==='rd'?'#b91c1c':(sig.cls==='sp'?'#7c3aed':(sig.level>=2?'#8a6d1b':(st&&st.state==='growing'?'#166534':'#8a8f80')));
   var timing='';
   if(planted && crop!=='Empty'){ var hd=_harvestOpenDay(u.crop);
     if(lc.type==='fruit'||lc.type==='herb'){ timing='Standing crop — keeps giving for months; replaced on yield decline, not a countdown.'; }
@@ -14013,7 +14024,7 @@ function openGroupDetail(zone,group){
   var L=FARM_LAYOUT[zone], all=getUnits(), noun1=(zone==='gravel'?'Barrel':'Tray'), el=_sheetEl();
   var rows=''; for(var s=1;s<=L.per;s++){ var u=all[unitKey(zone,group,s)], sig=unitSignal(zone,group,s), has=u&&u.planted;
     rows+='<div onclick="openUnitDetail(\''+zone+'\','+group+','+s+')" style="display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid #f0f0ea;cursor:pointer;min-height:44px">'
-      +'<span class="'+sig.cls+'" style="width:16px;height:16px;border-radius:5px;flex-shrink:0;border:1px solid #ccc"></span>'
+      +'<span class="'+sig.cls+'" style="position:relative;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;flex-shrink:0;border-width:1px;border-style:'+(sig.cls==='em'?'dashed':'solid')+'">'+_cellMark(sig,false)+'</span>'
       +'<div style="flex:1;min-width:0;font-size:13px;color:#1c1c1c"><b>'+noun1+' '+s+'</b> &middot; '+(has?(_esc(_cropDisp(_cropIdFor(u.crop)))+' &middot; planted '+_dShort(u.planted)+' ('+unitAge(u)+' days)'):'<span style="color:#8a8f80">empty</span>')
       +(has?'<div style="font-size:11.5px;color:#6b7280">'+_unitStatusTxt(u,sig)+'</div>':'')+'</div><span style="color:#b6b6ac">&rsaquo;</span></div>'; }
   var sp=_zoneSprays(zone,group);
@@ -18772,7 +18783,7 @@ _TUT_SECTIONS.plant={ label:'Planting & Farm status', icon:'ti-seeding',
     btn:'Next →' },
 
   { num:true, part:'plant', title:'The colours',
-    text:'Under the map: what each colour means, and <b>what\'s been done here</b> — sprays (and when you can sell again) and the last two weeks of planting. Your basil is there.',
+    text:'Under the map: <b>what to do</b> for each colour and pattern (yellow stripes = pick it, purple dots = sprayed, wait), and <b>what\'s been done here</b> — sprays (and when you can sell again) and the last two weeks of planting. Your basil is there.',
     prepare:function(){ _tMapZone('gravel'); },
     enter:function(){ try{ closeUnitDetail(); var z=document.querySelectorAll('#cropmap-overlay .z'); if(z.length) z[z.length-1].scrollIntoView({block:'center'}); }catch(e){} },
     getTarget:function(){ var z=document.querySelectorAll('#cropmap-overlay .z'); return z.length?z[z.length-1]:null; },
@@ -18780,17 +18791,17 @@ _TUT_SECTIONS.plant={ label:'Planting & Farm status', icon:'ti-seeding',
     btn:'Next →' },
 
   { num:true, part:'plant', title:'The days are a guide',
-    text:'The app says things like <b>&ldquo;our guide says ready in 3 days&rdquo;</b>. That is only a guess from guides and past seasons. <b>You know the farm better.</b> The heat, a cool week or a slow tray can change it. Tap a tray that is gold (ready) and you will see <b>Not ready in your eyes?</b>: choose <b>2 days</b>, <b>4 days</b> or <b>a week</b>, and say why if you like. The app stops calling it ready until then and keeps your reason. You can always harvest sooner or later, the app never stops you. Every harvest also keeps how old the plants were, so over time <b>your</b> days will replace the guide&rsquo;s.',
+    text:'The app says things like <b>&ldquo;our guide says ready in 3 days&rdquo;</b>. That is only a guess from guides and past seasons. <b>You know the farm better.</b> The heat, a cool week or a slow tray can change it. Tap a tray with yellow stripes (ready) and you will see <b>Not ready in your eyes?</b>: choose <b>2 days</b>, <b>4 days</b> or <b>a week</b>, and say why if you like. The app stops calling it ready until then and keeps your reason. You can always harvest sooner or later, the app never stops you. Every harvest also keeps how old the plants were, so over time <b>your</b> days will replace the guide&rsquo;s.',
     prepare:function(){ try{ closeUnitDetail(); }catch(e){} _tMapZone('gravel'); },
     enter:function(){ try{ closeUnitDetail(); }catch(e){} },
     btn:'Next →' },
 
   { num:true, part:'plant', title:'Quick check', quiz:{
-      q:'On Farm status a barrel is <b>purple</b>. What does that mean?',
+      q:'On Farm status a barrel is <b>purple with dots</b>. What does that mean?',
       options:[
-        {t:'Ready to harvest', why:'No — ready is gold. Purple means under spray.'},
+        {t:'Ready to harvest', why:'No — ready is yellow stripes. Purple dots means under spray.'},
         {t:'Under spray — don\'t sell it yet', right:true, why:'Right. "What\'s been done here" tells you the day you can sell again.'},
-        {t:'Empty', why:'No — empty is grey. Purple means under spray.'}
+        {t:'Empty', why:'No — empty is a dashed outline. Purple dots means under spray.'}
       ] } }
   ] };
 _TUT_SECTIONS.plant.list.forEach(function(s){ if(s.prepare && /_tPlantAt/.test(String(s.prepare))) s.enter=_tPlantEnsure; });
