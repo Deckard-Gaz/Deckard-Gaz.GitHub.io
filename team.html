@@ -832,7 +832,7 @@ body{
 
 <script>
 (function(){
-  var BUILD='20260808-336';
+  var BUILD='20260808-337';
   var stored=localStorage.getItem('dap_build_v');
   if(stored && stored!==BUILD){ localStorage.setItem('dap_build_v',BUILD); location.reload(true); return; }
   localStorage.setItem('dap_build_v',BUILD);
@@ -897,7 +897,8 @@ window.SYNC_CFG = {
     'dap_sync_queue':1, 'dap_sync_meta':1, 'dap_tour_done':1, 'dap_tutorial_done':1,
     'dap_first_open':1, 'dap_shift_open':1, 'dap_map_full':1,
     'dap_spray_banner_open':1, 'dap_rec_draft':1, 'dap_farm_room':1, 'dap_manager':1, 'dap_sound':1,
-    'dap_startday_draft':1, 'dap_units_before_start':1   // b312 Starting day: the half-done walk and the pre-start copy stay on this iPad
+    'dap_startday_draft':1, 'dap_units_before_start':1,   // b312 Starting day: the half-done walk and the pre-start copy stay on this iPad
+    'dap_lesson_proof_v1':1   // b337 "Tell Bruce": sent from the device that did the lesson
   };
   // per-day-suffixed keys that must ALSO stay on this device only. Worker sign-in is
   // SESSION identity (who is using THIS device right now) — if it synced, the last
@@ -18172,8 +18173,84 @@ function _lessonsClaim(){
   const who=(typeof getSessionWorker==='function' && getSessionWorker())||''; if(!who) return;
   try{ const o=JSON.parse(localStorage.getItem(LESSONS_KEY)||'{}'), nn=o['No name']||{};
     o[who]=o[who]||{}; Object.keys(nn).forEach(function(k){ o[who][k]=(o[who][k]||0)+(nn[k]||0); });
-    delete o['No name']; localStorage.setItem(LESSONS_KEY, JSON.stringify(o)); }catch(e){}
+    delete o['No name']; localStorage.setItem(LESSONS_KEY, JSON.stringify(o));
+    const p=_proofs(); if(p['No name']){ p[who]=Object.assign({}, p[who]||{}, p['No name']); delete p['No name']; _saveProofs(p); } }catch(e){}
   openLessons();
+}
+// ── TELL BRUCE (b337, Bruce 16 Dec: "I just want to know each of the team has done the tutorial …
+// can the tell bruce be made so they cant fake they have done it?") A finished lesson makes a
+// WhatsApp message with a code worked out from the name, lesson, date, minutes and wrong answers.
+// "Check a code" (bottom of Lessons) works it out again: a changed or made-up message says Not real.
+const PROOF_KEY='dap_lesson_proof_v1';   // {name:{lessonKey:{date,min,wrong,n,where,sent}}} — this device only
+function _proofs(){ try{ return JSON.parse(localStorage.getItem(PROOF_KEY)||'{}'); }catch(e){ return {}; } }
+function _saveProofs(p){ localStorage.setItem(PROOF_KEY, JSON.stringify(p)); }
+function _proofDate(){ const d=new Date(); return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear(); }
+function _proofCode(name, num, date, where, min, wrong, n){
+  const s=['mokoro-tilapia-4471', String(name).trim().replace(/\s+/g,' ').toLowerCase(), +num, String(date).toLowerCase(), String(where).toLowerCase(), +min, +wrong, +n].join('|');
+  const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; let h=2166136261;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  h>>>=0; let out=''; for(let i=0;i<6;i++){ out+=AB[h%32]; h=Math.floor(h/32); }
+  return out.slice(0,3)+'-'+out.slice(3);
+}
+function _saveProof(keys, min, wrong){
+  try{
+    const name=(typeof getSessionWorker==='function' && getSessionWorker()) || 'No name';
+    const o=JSON.parse(localStorage.getItem(LESSONS_KEY)||'{}'), mine=o[name]||{};
+    const n=LESSONS.filter(function(l){ return mine[l.key]>0; }).length;
+    const p=_proofs(); p[name]=p[name]||{};
+    (keys||[]).forEach(function(k){ p[name][k]={date:_proofDate(), min:min, wrong:wrong, n:n, where:window.DEMO?'demo':(window.PRACTICE?'practice':'app'), sent:0}; });
+    _saveProofs(p);
+  }catch(e){}
+}
+function _proofMsg(name, key){
+  const pr=(_proofs()[(getSessionWorker()||'No name')]||{})[key], L=LESSONS.find(function(l){ return l.key===key; });
+  if(!pr || !L) return '';
+  return name+' finished Lesson '+L.n+' ('+L.label+') on '+pr.date+' in the '+pr.where+'. Took '+pr.min+' min. Wrong answers: '+pr.wrong+'. '+pr.n+' of '+LESSONS.length+' done. Code: '+_proofCode(name, L.n, pr.date, pr.where, pr.min, pr.wrong, pr.n);
+}
+// the demo signs in as "Test" — ask for the real name before sending
+function _proofName(){ const who=(getSessionWorker()||'').trim(); return (who && !/^(test|no name)$/i.test(who)) ? who : ''; }
+function _tellBruce(a, key){
+  let name=_proofName();
+  if(!name){
+    name=String((document.getElementById('proof-name')||{}).value||'').trim().replace(/[:\[\]]/g,'');
+    if(!name || /^(test|no name)$/i.test(name)){ alert('Type your name first, then tap Tell Bruce.'); const i=document.getElementById('proof-name'); if(i) i.focus(); return false; }
+  }
+  a.href='https://wa.me/18609770334?text='+encodeURIComponent(_proofMsg(name, key));
+  const p=_proofs(), who=getSessionWorker()||'No name'; if(p[who] && p[who][key]){ p[who][key].sent=1; _saveProofs(p); }
+  setTimeout(function(){ const el=document.getElementById('lessons-menu'); if(el && el.style.display!=='none') openLessons(); }, 800);
+  return true;
+}
+function _tellBtn(key, label, style){
+  return '<a href="#" data-lesson-proof="'+key+'" target="_blank" rel="noopener" onclick="return _tellBruce(this,\''+key+'\')" style="display:block;text-align:center;text-decoration:none;border-radius:11px;font-weight:900;font-family:inherit;cursor:pointer;'+style+'"><i class="ti ti-brand-whatsapp"></i> '+label+'</a>';
+}
+// the green card at the top of Lessons: a finished lesson that Bruce has not been told about yet
+function _tellCard(){
+  const who=getSessionWorker()||'No name', mine=_proofs()[who]||{};
+  const todo=LESSONS.filter(function(l){ return mine[l.key] && !mine[l.key].sent; });
+  const any=LESSONS.some(function(l){ return mine[l.key]; });
+  const ask=(any && !_proofName()) ? '<input id="proof-name" type="text" placeholder="Your name" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border:2px solid #86efac;border-radius:10px;font-size:16px;font-family:inherit">' : '';
+  if(!todo.length) return ask;
+  return '<div id="tell-card" style="background:#f0fdf4;border:2px solid #16a34a;border-radius:14px;padding:13px 14px;margin-bottom:14px">'
+    +'<div style="font-size:15.5px;font-weight:900;color:#14532d;margin-bottom:8px">Now tell Bruce</div>'+ask
+    +todo.map(function(l){ return _tellBtn(l.key, 'Tell Bruce: Lesson '+l.n+' is done', 'background:#15803d;color:#fff;padding:13px;font-size:15px;margin-top:8px'); }).join('')
+    +'<div style="font-size:12.5px;color:#14532d;margin-top:8px">WhatsApp opens. Tap <b>Send</b>.</div></div>';
+}
+function checkProofCode(text){
+  const t=String(text||'').replace(/\s+/g,' ');
+  const m=t.match(/([^\]\[:]+?) finished Lesson (\d+)\b.*? on (\d{1,2} [A-Za-z]{3} \d{4}) in the (demo|practice|app)\. Took (\d+) min\. Wrong answers: (\d+)\. (\d+) of \d+ done\. Code: ?([A-Za-z0-9]{3}-?[A-Za-z0-9]{3})/);
+  if(!m) return {ok:false, found:false};
+  const name=m[1].trim(), code=m[8].toUpperCase().replace('-','');
+  const real=_proofCode(name, m[2], m[3], m[4], m[5], m[6], m[7]).replace('-','')===code;
+  const L=LESSONS.find(function(l){ return l.n===+m[2]; })||{};
+  return {ok:real, found:true, name:name, lesson:+m[2], usual:L.mins||0, date:m[3], where:m[4], min:+m[5], wrong:+m[6], done:+m[7]};
+}
+function _checkProofUI(){
+  const out=document.getElementById('proof-result'); if(!out) return;
+  const r=checkProofCode((document.getElementById('proof-check')||{}).value);
+  out.style.color=r.ok?'#15803d':'#b91c1c';
+  out.innerHTML=!r.found ? 'No code found. Paste the whole message.'
+    : !r.ok ? '✗ NOT REAL. The words or the code were changed.'
+    : '✓ REAL. '+_esc(r.name)+' did Lesson '+r.lesson+' on '+_esc(r.date)+' in the '+r.where+'.<br>Took '+r.min+' min (usually '+r.usual+'). Wrong answers: '+r.wrong+'.';
 }
 function startLesson(key){ closeLessons(); tutInteractiveSection(key); }
 function closeLessons(){ const el=document.getElementById('lessons-menu'); if(el) el.style.display='none'; }
@@ -18202,7 +18279,7 @@ function openLessons(){
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
           <div>${marks(c)}<span style="font-size:11.5px;color:#6b7280;font-weight:700">${c===0?'not done yet':c>=3?'done 3 times':'done '+c+(c===1?' time':' times')}</span></div>
           <button onclick="startLesson('${l.key}')" style="padding:10px 18px;border:none;border-radius:10px;background:${c?'#fff':'#1C3A2A'};${c?'border:1.5px solid #1C3A2A;':''}color:${c?'#1C3A2A':'#fff'};font-size:14px;font-weight:900;cursor:pointer;font-family:inherit">${c?'Do it again':'Start'} →</button>
-        </div></div>`;
+        </div>${(_proofs()[who||'No name']||{})[l.key]?_tellBtn(l.key,'Tell Bruce','margin-top:9px;padding:9px;font-size:13.5px;color:#15803d;border:1.5px solid #86efac;background:#fff'):''}</div>`;
   };
   el.innerHTML=`<div style="max-width:620px;margin:0 auto;padding:14px 14px 30px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
@@ -18217,7 +18294,14 @@ function openLessons(){
       ${orphan?`<div id="lessons-claim" style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:11px 13px;margin-bottom:14px;font-size:13.5px;color:#1e3a8a;line-height:1.55">
         <b>${orphan} lesson tick${orphan===1?'':'s'}</b> ${orphan===1?'was':'were'} done on this phone before anyone signed in. Were they yours?
         <button onclick="_lessonsClaim()" style="display:block;width:100%;margin-top:9px;padding:11px;border:none;border-radius:10px;background:#1d4ed8;color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit">Yes — count them for ${_esc(who)}</button></div>`:''}
+      ${_tellCard()}
       ${LESSONS.map(card).join('')}
+      <details style="margin-top:16px;background:#fff;border:1.5px solid #dcd6c8;border-radius:12px;padding:11px 13px">
+        <summary style="font-size:14px;font-weight:900;color:#1c3a2a;cursor:pointer">For Bruce: check a code</summary>
+        <textarea id="proof-check" rows="4" placeholder="Paste the whole WhatsApp message here" style="width:100%;box-sizing:border-box;margin-top:9px;padding:10px;border:1.5px solid #d1d5db;border-radius:10px;font-size:16px;font-family:inherit"></textarea>
+        <button onclick="_checkProofUI()" style="width:100%;margin-top:8px;padding:11px;border:none;border-radius:10px;background:#1C3A2A;color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit">Check</button>
+        <div id="proof-result" style="margin-top:9px;font-size:14px;font-weight:800;line-height:1.5"></div>
+      </details>
     </div>`;
 }
 // ── LESSON: HARVEST & SELL (b264) ───────────────────────────────────────────
@@ -19194,7 +19278,7 @@ function tutInteractiveSection(key){
   const L=(typeof LESSONS!=='undefined' && LESSONS.find(function(l){ return l.key===key; }))||{};
   const list=[{mode:'intro', title:(L.n?('Lesson '+L.n+': '):'')+sec.label, text:(L.mins?('About <b>'+L.mins+' minutes</b> · '+picked.length+' steps. '):'')+'On the real screens. Tap what glows <b style="color:#d4009f">pink</b> — only pink works. Quick checks along the way. Everything is wiped at the end.', btn:'Start →'}];
   picked.forEach(function(s,i){ list.push(Object.assign({}, s, {num:'Step '+(i+1)+' of '+picked.length})); });
-  list.push({mode:'complete', title:'Lesson done: '+sec.label+' <i class="ti ti-confetti"></i>', text:'Well done — it\'s counted. Everything from the lesson is wiped.', btn:'Back to the lessons →'});
+  list.push({mode:'complete', title:'Lesson done: '+sec.label+' <i class="ti ti-confetti"></i>', text:'Well done — it\'s counted. Everything from the lesson is wiped.<br><br>Next: tap <b>Tell Bruce</b> at the top of Lessons.', btn:'Back to the lessons →'});
   _tour.lessonKeys=[key];
   _tourBegin(list, 'lessons', sec.setup||null);
 }
@@ -19213,7 +19297,7 @@ function _tFreshMorning(){
 }
 function _tourBegin(list, ret, setup){
   if(!window.__TOUR_SANDBOX) _tourSnapshot();
-  _tFreshMorning(); _tour.formVals={}; _tour.startedAt=Date.now();
+  _tFreshMorning(); _tour.formVals={}; _tour.startedAt=Date.now(); _tour.endedAt=0; _tour.wrongTotal=0;   // b337: time and wrong answers go to Bruce
   _tour.list=list; _tour.i=0; _tour.ret=ret; _tour.formOpened=false; _tour.formSubmitted=false; _tour.quizWrong={}; _tour.replayTo=null; _tour.skipped=false;
   try{ closeMoreSheet(); }catch(e){} try{ closeLessons(); }catch(e){}
   _tGo(null);
@@ -19246,6 +19330,7 @@ function _tourShow(){
   const {strip, pulse}=_tourEls();
   pulse.style.display='none';
   const isEnd = step.mode==='intro' || step.mode==='complete';
+  if(step.mode==='complete' && !_tour.endedAt) _tour.endedAt=Date.now();   // b337: the clock stops at "Lesson done", not when the card is closed
   const waitsForTap = step.done && !revisit;
   // a step that can't be undone: say so, and the Next button is the pink thing to tap
   const btn = (!waitsForTap) ? `${revisit?'<div style="font-size:13px;font-weight:800;color:#15803d;margin-top:8px">✓ You did this one already.</div>':''}<button onclick="${step.mode==='complete'?'tutSkip()':'tutNextManual()'}" class="tour-glow" style="width:100%;margin-top:10px;padding:13px;background:#1C3A2A;border:none;border-radius:11px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent">${revisit?'Next →':(step.btn||'Next →')}</button>` : '';
@@ -19317,7 +19402,7 @@ function tutQuiz(k){
     return;
   }
   try{ _snd('bonk'); }catch(e){}   // b259: one sound for "wrong" — the alarm buzz stays for emergencies
-  _tour.quizWrong[_tour.i]=(_tour.quizWrong[_tour.i]||0)+1;
+  _tour.quizWrong[_tour.i]=(_tour.quizWrong[_tour.i]||0)+1; _tour.wrongTotal=(_tour.wrongTotal||0)+1;
   if(btn){ btn.style.borderColor='#dc2626'; btn.style.background='#fef2f2'; btn.disabled=true; }
   why.style.cssText+=';background:#fef2f2;border:1.5px solid #fca5a5;color:#7f1d1d';
   if(_tour.quizWrong[_tour.i]<2){
@@ -19486,6 +19571,7 @@ function tutSkip(){
   _tourRestore();
   try{ localStorage.setItem('dap_tour_done','1'); }catch(e){}   // finished/ended → don't auto-show again
   if(finished && !_tour.skipped){ try{ _markLessonsDone(_tour.lessonKeys); }catch(e){} }   // a skipped step = not counted (field test, 17 Nov)   // b264: counted only AFTER the sandbox is put back, so it's kept
+  if(finished && !_tour.skipped && _tour.lessonKeys){ _saveProof(_tour.lessonKeys, Math.max(1, Math.round(((_tour.endedAt||Date.now())-_tour.startedAt)/60000)), _tour.wrongTotal||0); setTimeout(function(){ const el=document.getElementById('lessons-menu'); if(el) el.scrollTop=0; }, 0); }
   const ret=_tour.ret; _tour.ret=null; _tour.list=[]; _tour.lessonKeys=null;
   if(ret==='lessons'){ _tGo(null); try{ renderToday(); }catch(e){} try{ openLessons(); }catch(e){} return; }   // back to the lessons menu
   if(ret==='manual'){ try{ switchTabByPanel('manual'); }catch(e){} return; }   // a Help doorway → back to Help
@@ -20012,6 +20098,7 @@ if(window.DEMO){ try{ if(!localStorage.getItem('dap_demo_seeded')){ _demoSeed();
   document.addEventListener('click', function(e){
     var a=e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if(!a) return;
+    if(a.hasAttribute('data-lesson-proof')) return;   // b337: "Tell Bruce a lesson is done" really sends, in the demo too
     var msg=blocked(a.getAttribute('href'));
     if(msg){ e.preventDefault(); e.stopPropagation(); alert(msg); }
   }, true);
